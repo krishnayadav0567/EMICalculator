@@ -1,0 +1,27 @@
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# --- Gradle / Kotlin build outputs ---
+.gradle/
+.kotlin/
+build/
+app/build/
+**/build/
+
+# --- Android ---
+*.apk
+*.apks
+*.jar
+*.dex
+*.class
+
+# --- Local / machine-specific config ---
+local.properties
+*.log
+
+# --- OS ---
+.DS_Store
+Thumbs.db
