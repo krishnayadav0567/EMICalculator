@@ -42,9 +42,9 @@ fun HomeScreen(
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuickAction(Icons.Default.Calculate, "Calculate EMI", onCalculate, Modifier.weight(1f))
-                QuickAction(Icons.Default.Payments, "Part Payment", onPartPayment, Modifier.weight(1f))
-                QuickAction(Icons.Default.CompareArrows, "Compare Loans", onCompare, Modifier.weight(1f))
+                QuickAction(Icons.Default.Calculate, "Calculate EMI", onCalculate, Modifier.weight(1f), AppPalette.Primary)
+                QuickAction(Icons.Default.Payments, "Part Payment", onPartPayment, Modifier.weight(1f), AppPalette.AccentTeal)
+                QuickAction(Icons.Default.CompareArrows, "Compare Loans", onCompare, Modifier.weight(1f), AppPalette.AccentPurple)
             }
         }
 
@@ -54,7 +54,8 @@ fun HomeScreen(
                     icon = Icons.Default.TrendingUp,
                     label = "Saved Loans",
                     value = "${state.savedLoans.size}",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    accent = AppPalette.AccentOrange
                 )
                 StatCard(
                     icon = Icons.Default.Payments,

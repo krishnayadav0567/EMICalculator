@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -49,14 +50,15 @@ private val DoubleType = object : NavType<Double>(isNullableAllowed = false) {
 private data class BottomItem(
     val route: String,
     val label: String,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val color: Color
 )
 
 private val bottomItems = listOf(
-    BottomItem(Routes.HOME, "Home", Icons.Default.Home),
-    BottomItem(Routes.LOANS, "My Loans", Icons.Default.AccountBalance),
-    BottomItem(Routes.HISTORY, "History", Icons.Default.History),
-    BottomItem(Routes.SETTINGS, "Settings", Icons.Default.Settings)
+    BottomItem(Routes.HOME, "Home", Icons.Default.Home, AppPalette.Primary),
+    BottomItem(Routes.LOANS, "My Loans", Icons.Default.AccountBalance, AppPalette.AccentOrange),
+    BottomItem(Routes.HISTORY, "History", Icons.Default.History, AppPalette.AccentTeal),
+    BottomItem(Routes.SETTINGS, "Settings", Icons.Default.Settings, AppPalette.AccentPurple)
 )
 
 private val bottomBarRoutes = bottomItems.map { it.route }.toSet()
@@ -165,9 +167,9 @@ private fun AppBottomBar(navController: NavHostController, currentRoute: String?
                 icon = { Icon(item.icon, contentDescription = item.label) },
                 label = { Text(item.label, style = MaterialTheme.typography.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = AppPalette.Primary,
-                    selectedTextColor = AppPalette.Primary,
-                    indicatorColor = AppPalette.Primary.copy(alpha = 0.15f),
+                    selectedIconColor = item.color,
+                    selectedTextColor = item.color,
+                    indicatorColor = item.color.copy(alpha = 0.15f),
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
