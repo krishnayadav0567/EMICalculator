@@ -10,8 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +65,7 @@ fun PartPaymentScreen(
             if (result != null) {
                 SectionHeader(title = "Savings Analysis")
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatCard(Icons.Default.TrendingDown, "Interest Saved", Formatters.currency(result.interestSaved, state.currency), Modifier.weight(1f), AppPalette.Success)
+                    StatCard(Icons.AutoMirrored.Filled.TrendingDown, "Interest Saved", Formatters.currency(result.interestSaved, state.currency), Modifier.weight(1f), AppPalette.Success)
                     StatCard(Icons.Default.Schedule, "Months Reduced", "${result.monthsReduced}", Modifier.weight(1f), AppPalette.Warning)
                 }
                 GlassCard {

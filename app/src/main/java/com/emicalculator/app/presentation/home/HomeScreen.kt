@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -44,14 +44,14 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuickAction(Icons.Default.Calculate, "Calculate EMI", onCalculate, Modifier.weight(1f), AppPalette.Primary)
                 QuickAction(Icons.Default.Payments, "Part Payment", onPartPayment, Modifier.weight(1f), AppPalette.AccentTeal)
-                QuickAction(Icons.Default.CompareArrows, "Compare Loans", onCompare, Modifier.weight(1f), AppPalette.AccentPurple)
+                QuickAction(Icons.AutoMirrored.Filled.CompareArrows, "Compare Loans", onCompare, Modifier.weight(1f), AppPalette.AccentPurple)
             }
         }
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
-                    icon = Icons.Default.TrendingUp,
+                    icon = Icons.AutoMirrored.Filled.TrendingUp,
                     label = "Saved Loans",
                     value = "${state.savedLoans.size}",
                     modifier = Modifier.weight(1f),

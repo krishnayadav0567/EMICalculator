@@ -41,7 +41,7 @@ import com.emicalculator.app.presentation.settings.SettingsScreen
 
 /** Custom [NavType] for [Double], since navigation 2.8.x has no built-in DoubleType. */
 private val DoubleType = object : NavType<Double>(isNullableAllowed = false) {
-    override fun get(bundle: Bundle, key: String): Double? = bundle.get(key) as? Double
+    override fun get(bundle: Bundle, key: String): Double = bundle.getDouble(key)
     override fun parseValue(value: String): Double = value.toDouble()
     override fun put(bundle: Bundle, key: String, value: Double) = bundle.putDouble(key, value)
     override fun serializeAsValue(value: Double): String = value.toString()
