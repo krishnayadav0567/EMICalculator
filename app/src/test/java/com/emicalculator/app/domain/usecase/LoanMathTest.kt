@@ -41,14 +41,14 @@ class LoanMathTest {
     @Test
     fun `calculate tenure recovers original months`() {
         val emi = LoanMath.calculateEmi(800_000.0, 7.5, 180)
-        val tenure = LoanMath.calculateTenure(800_000.0, 7.5, emi.emi)
+        val tenure = LoanMath.calculateTenure(800_000.0, 7.5, emi.emi)!!
         assertEquals(180, tenure.tenureMonths)
     }
 
     @Test
     fun `calculate rate recovers original rate`() {
-        val tenure = LoanMath.calculateTenure(600_000.0, 9.0, 12_000.0)
-        val rate = LoanMath.calculateRate(600_000.0, 12_000.0, tenure.tenureMonths)
+        val tenure = LoanMath.calculateTenure(600_000.0, 9.0, 12_000.0)!!
+        val rate = LoanMath.calculateRate(600_000.0, 12_000.0, tenure.tenureMonths)!!
         assertEquals(9.0, rate.annualRate, 0.1)
     }
 

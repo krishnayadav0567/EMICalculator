@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emicalculator.app.domain.model.AmortizationEntry
+import com.emicalculator.app.domain.model.AmortizationYear
 import com.emicalculator.app.domain.model.Currency
 import com.emicalculator.app.domain.model.EmiResult
 import com.emicalculator.app.domain.repository.SettingsRepository
@@ -21,6 +22,7 @@ import javax.inject.Inject
 data class AmortizationUiState(
     val result: EmiResult? = null,
     val schedule: List<AmortizationEntry> = emptyList(),
+    val yearlySchedule: List<AmortizationYear> = emptyList(),
     val currency: Currency = Currency.INR,
     val query: String = "",
     val jumpMonth: String = "",
@@ -42,9 +44,19 @@ class AmortizationViewModel @Inject constructor(
         val tenure = savedStateHandle.get<Int>("tenure") ?: 0
         val result = LoanMath.calculateEmi(principal, rate, tenure)
         val schedule = LoanMath.amortization(result)
+        val yearly = schedule.chunked(12).mapIndexed { index, entries ->
+            AmortizationYear(
+                year = index + 1,
+                principal = entries.sumOf { it.principal },
+                interest = entries.sumOf { it.interest },
+                totalPaid = entries.sumOf { it.emi },
+                balance = entries.last().balance
+            )
+        }
         _state.value = AmortizationUiState(
             result = result,
             schedule = schedule,
+            yearlySchedule = yearly,
             filtered = schedule
         )
         viewModelScope.launch {

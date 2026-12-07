@@ -29,7 +29,19 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun updateThemeMode(mode: ThemeMode) = update { it.copy(themeMode = mode) }
 
+    override suspend fun updateColorTheme(theme: com.emicalculator.app.core.theme.AppColorTheme) =
+        update { it.copy(colorTheme = theme) }
+
+    override suspend fun updateCardCornerStyle(style: com.emicalculator.app.core.theme.CardCornerStyle) =
+        update { it.copy(cardCornerStyle = style) }
+
     override suspend fun updateCurrency(currency: Currency) = update { it.copy(currency = currency) }
+
+    override suspend fun updateIndianNumberFormat(useIndian: Boolean) =
+        update { it.copy(useIndianNumberFormat = useIndian) }
+
+    override suspend fun updateDefaultTenureInYears(inYears: Boolean) =
+        update { it.copy(defaultTenureInYears = inYears) }
 
     override suspend fun updateNotifications(enabled: Boolean) =
         update { it.copy(notificationsEnabled = enabled) }
@@ -38,4 +50,8 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setPremiumUnlocked(unlocked: Boolean) =
         update { it.copy(premiumUnlocked = unlocked) }
+
+    override suspend fun resetDefaults() {
+        dao.upsert(AppSettings().toEntity())
+    }
 }

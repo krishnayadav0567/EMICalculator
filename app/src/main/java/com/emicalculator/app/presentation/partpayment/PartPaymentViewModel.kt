@@ -17,11 +17,15 @@ import javax.inject.Inject
 
 @Immutable
 data class PartPaymentState(
-    val balance: Double = 1_000_000.0,
+    val originalLoan: Double = 3_000_000.0,
     val rate: Double = 8.5,
-    val emi: Double = 10_000.0,
-    val extraPayment: Double = 100_000.0,
+    val tenureYears: Int = 20,
+    val emisPaid: Int = 24,
+    val extraPayment: Double = 300_000.0,
+    val balance: Double = 0.0,
+    val emi: Double = 0.0,
     val currency: Currency = Currency.INR,
+    val useIndianFormat: Boolean = true,
     val result: PartPaymentResult? = null
 )
 
@@ -36,16 +40,30 @@ class PartPaymentViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             settingsRepository.settings.collect { s ->
-                _state.update { it.copy(currency = s.currency) }
+                _state.update {
+                    it.copy(
+                        currency = s.currency,
+                        useIndianFormat = s.useIndianNumberFormat
+                    )
+                }
             }
         }
         recompute()
     }
 
-    fun setBalance(v: Double) = update { it.copy(balance = v) }
-    fun setRate(v: Double) = update { it.copy(rate = v) }
-    fun setEmi(v: Double) = update { it.copy(emi = v) }
-    fun setExtra(v: Double) = update { it.copy(extraPayment = v) }
+    fun setOriginalLoan(v: Double) = update { it.copy(originalLoan = v.coerceAtLeast(1_000.0)) }
+    fun setRate(v: Double) = update { it.copy(rate = v.coerceIn(0.1, LoanMath.MAX_ANNUAL_RATE)) }
+    fun setTenureYears(yrs: Int) = update {
+        val clampedYrs = yrs.coerceIn(1, 40)
+        it.copy(
+            tenureYears = clampedYrs,
+            emisPaid = it.emisPaid.coerceIn(0, clampedYrs * 12 - 1)
+        )
+    }
+    fun setEmisPaid(paid: Int) = update {
+        it.copy(emisPaid = paid.coerceIn(0, it.tenureYears * 12 - 1))
+    }
+    fun setExtra(v: Double) = update { it.copy(extraPayment = v.coerceAtLeast(0.0)) }
 
     private fun update(transform: (PartPaymentState) -> PartPaymentState) {
         _state.update(transform)
@@ -54,7 +72,16 @@ class PartPaymentViewModel @Inject constructor(
 
     private fun recompute() {
         val s = _state.value
-        val result = LoanMath.partPayment(s.balance, s.rate, s.emi, s.extraPayment)
-        _state.update { it.copy(result = result) }
+        val totalMonths = s.tenureYears * 12
+        val baseEmi = LoanMath.calculateEmi(s.originalLoan, s.rate, totalMonths).emi
+        val outstanding = LoanMath.outstandingBalance(
+            principal = s.originalLoan,
+            annualRate = s.rate,
+            emi = baseEmi,
+            paidMonths = s.emisPaid,
+            tenureMonths = totalMonths
+        )
+        val result = LoanMath.partPayment(outstanding, s.rate, baseEmi, s.extraPayment)
+        _state.update { it.copy(balance = outstanding, emi = baseEmi, result = result) }
     }
 }

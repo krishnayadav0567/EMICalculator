@@ -33,7 +33,8 @@ fun DonutChart(
     centerBottom: String,
     modifier: Modifier = Modifier,
     principalColor: Color = AppPalette.Primary,
-    interestColor: Color = AppPalette.Error
+    interestColor: Color = AppPalette.InterestAmber,
+    compact: Boolean = false
 ) {
     val total = (principal + interest).coerceAtLeast(1.0)
     val principalFraction = (principal / total).toFloat()
@@ -72,13 +73,13 @@ fun DonutChart(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 centerTop,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
+                color = if (compact) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 centerBottom,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface
+                style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.headlineSmall,
+                color = if (compact) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
             )
         }
     }

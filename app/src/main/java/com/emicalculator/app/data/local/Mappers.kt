@@ -118,8 +118,16 @@ fun PaymentRecord.toEntity(): PaymentHistoryEntity = PaymentHistoryEntity(
 // ── Settings ────────────────────────────────────────────────────────────────
 
 fun SettingsEntity.toDomain(): AppSettings = AppSettings(
-    themeMode = runCatching { ThemeMode.valueOf(themeMode) }.getOrDefault(ThemeMode.SYSTEM),
+    themeMode = runCatching { ThemeMode.valueOf(themeMode) }.getOrDefault(ThemeMode.LIGHT),
+    colorTheme = runCatching {
+        com.emicalculator.app.core.theme.AppColorTheme.valueOf(colorTheme)
+    }.getOrDefault(com.emicalculator.app.core.theme.AppColorTheme.EMERALD),
+    cardCornerStyle = runCatching {
+        com.emicalculator.app.core.theme.CardCornerStyle.valueOf(cardCornerStyle)
+    }.getOrDefault(com.emicalculator.app.core.theme.CardCornerStyle.SOFT_ROUNDED),
     currency = runCatching { Currency.valueOf(currency) }.getOrDefault(Currency.INR),
+    useIndianNumberFormat = useIndianNumberFormat,
+    defaultTenureInYears = defaultTenureInYears,
     notificationsEnabled = notificationsEnabled,
     adsEnabled = adsEnabled,
     premiumUnlocked = premiumUnlocked
@@ -128,7 +136,11 @@ fun SettingsEntity.toDomain(): AppSettings = AppSettings(
 fun AppSettings.toEntity(): SettingsEntity = SettingsEntity(
     id = 1,
     themeMode = themeMode.name,
+    colorTheme = colorTheme.name,
+    cardCornerStyle = cardCornerStyle.name,
     currency = currency.name,
+    useIndianNumberFormat = useIndianNumberFormat,
+    defaultTenureInYears = defaultTenureInYears,
     notificationsEnabled = notificationsEnabled,
     adsEnabled = adsEnabled,
     premiumUnlocked = premiumUnlocked

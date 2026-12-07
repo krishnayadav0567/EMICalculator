@@ -39,16 +39,67 @@ data class AmortizationEntry(
     val balance: Double
 )
 
-/** Outcome of a part-payment analysis. */
+/** One loan-year of the amortization schedule (aggregated from 12 monthly rows). */
+@Immutable
+data class AmortizationYear(
+    val year: Int,
+    val principal: Double,
+    val interest: Double,
+    val totalPaid: Double,
+    val balance: Double
+)
+
+/**
+ * Outcome of a part-payment analysis.
+ *
+ * "Reduce tenure" = keep EMI, finish earlier ([newTenureMonths], [interestSaved]).
+ * "Reduce EMI"    = keep tenure, smaller EMI ([newEmi], [reducedEmiInterestSaved]).
+ */
 @Immutable
 data class PartPaymentResult(
+    val isValid: Boolean,
+    val error: String?,
     val originalEmi: Double,
-    val newEmi: Double,
+    val originalTenureMonths: Int,
+    val originalTotalInterest: Double,
+    val newTenureMonths: Int,
+    val newTotalInterest: Double,
     val interestSaved: Double,
     val monthsReduced: Int,
-    val newTenureMonths: Int,
-    val originalTotalInterest: Double,
-    val newTotalInterest: Double
+    val newEmi: Double,
+    val reducedEmiTotalInterest: Double,
+    val reducedEmiInterestSaved: Double,
+    val loanClosed: Boolean = false
+) {
+    companion object {
+        fun invalid(emi: Double, error: String) = PartPaymentResult(
+            isValid = false, error = error, originalEmi = emi, originalTenureMonths = 0,
+            originalTotalInterest = 0.0, newTenureMonths = 0, newTotalInterest = 0.0,
+            interestSaved = 0.0, monthsReduced = 0, newEmi = emi,
+            reducedEmiTotalInterest = 0.0, reducedEmiInterestSaved = 0.0
+        )
+    }
+}
+
+/** Result of a loan eligibility calculation (FOIR-based). */
+@Immutable
+data class EligibilityResult(
+    val maxEligibleLoan: Double,
+    val maxMonthlyEmi: Double,
+    val disposableIncome: Double,
+    val foirPercent: Double
+)
+
+/** Side-by-side comparison of Flat Rate vs Reducing Balance. */
+@Immutable
+data class FlatVsReducingResult(
+    val flatEmi: Double,
+    val flatTotalInterest: Double,
+    val flatTotalPayment: Double,
+    val reducingEmi: Double,
+    val reducingTotalInterest: Double,
+    val reducingTotalPayment: Double,
+    val interestSavedWithReducing: Double
 )
 
 /** Side-by-side comparison of two loans. */
@@ -80,8 +131,16 @@ data class Loan(
     val nextDueDate: Long = 0,
     val createdAt: Long = System.currentTimeMillis()
 ) {
+    /** Principal still owed after [paidEmiCount] EMIs (reducing-balance method). */
     val outstandingBalance: Double
-        get() = (principal - emi * paidEmiCount).coerceAtLeast(0.0)
+        get() = com.emicalculator.app.domain.usecase.LoanMath.outstandingBalance(
+            principal, annualRate, emi, paidEmiCount, tenureMonths
+        )
+
+    val remainingEmis: Int get() = (tenureMonths - paidEmiCount).coerceAtLeast(0)
+    val isClosed: Boolean get() = paidEmiCount >= tenureMonths
+    val principalRepaid: Double get() = (principal - outstandingBalance).coerceAtLeast(0.0)
+    val interestPaid: Double get() = (emi * paidEmiCount - principalRepaid).coerceAtLeast(0.0)
 }
 
 /** A recorded payment against a loan. */
@@ -121,12 +180,18 @@ data class Calculation(
     val totalPayment: Double
 )
 
-/** App-wide user settings (persisted via DataStore). */
+/** App-wide user settings (persisted via Room). */
 @Immutable
 data class AppSettings(
     val themeMode: com.emicalculator.app.core.theme.ThemeMode =
-        com.emicalculator.app.core.theme.ThemeMode.SYSTEM,
+        com.emicalculator.app.core.theme.ThemeMode.LIGHT,
+    val colorTheme: com.emicalculator.app.core.theme.AppColorTheme =
+        com.emicalculator.app.core.theme.AppColorTheme.EMERALD,
+    val cardCornerStyle: com.emicalculator.app.core.theme.CardCornerStyle =
+        com.emicalculator.app.core.theme.CardCornerStyle.SOFT_ROUNDED,
     val currency: Currency = Currency.INR,
+    val useIndianNumberFormat: Boolean = true,
+    val defaultTenureInYears: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val adsEnabled: Boolean = true,
     val premiumUnlocked: Boolean = false

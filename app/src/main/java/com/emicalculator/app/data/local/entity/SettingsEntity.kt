@@ -7,8 +7,12 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "settings")
 data class SettingsEntity(
     @PrimaryKey val id: Int = 1,
-    val themeMode: String = "SYSTEM",
+    val themeMode: String = "LIGHT",
+    val colorTheme: String = "EMERALD",
+    val cardCornerStyle: String = "SOFT_ROUNDED",
     val currency: String = "INR",
+    val useIndianNumberFormat: Boolean = true,
+    val defaultTenureInYears: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val adsEnabled: Boolean = true,
     val premiumUnlocked: Boolean = false

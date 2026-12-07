@@ -3,10 +3,14 @@ package com.emicalculator.app.presentation.calculator
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emicalculator.app.domain.model.Calculation
 import com.emicalculator.app.domain.model.CalculatorMode
 import com.emicalculator.app.domain.model.Currency
 import com.emicalculator.app.domain.model.EmiResult
+import com.emicalculator.app.domain.model.Loan
 import com.emicalculator.app.domain.model.LoanType
+import com.emicalculator.app.domain.repository.CalculationRepository
+import com.emicalculator.app.domain.repository.LoanRepository
 import com.emicalculator.app.domain.repository.SettingsRepository
 import com.emicalculator.app.domain.usecase.LoanMath
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,15 +29,19 @@ data class CalculatorState(
     val rate: Double = 8.5,
     val tenureMonths: Int = 240,
     val emi: Double = 10_000.0,
-    val useYears: Boolean = false,
+    val useYears: Boolean = true,
+    val useIndianFormat: Boolean = true,
     val result: EmiResult? = null,
-    val currency: Currency = Currency.INR
+    val currency: Currency = Currency.INR,
+    val statusMessage: String? = null
 )
 
 @HiltViewModel
 class CalculatorViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
-    private val calculatorPrefill: CalculatorPrefill
+    private val calculatorPrefill: CalculatorPrefill,
+    private val calculationRepository: CalculationRepository,
+    private val loanRepository: LoanRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CalculatorState())
@@ -42,10 +50,16 @@ class CalculatorViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             settingsRepository.settings.collect { s ->
-                _state.update { it.copy(currency = s.currency) }
+                _state.update {
+                    it.copy(
+                        currency = s.currency,
+                        useIndianFormat = s.useIndianNumberFormat,
+                        useYears = s.defaultTenureInYears
+                    )
+                }
             }
         }
-        // Apply any values handed off from the History screen before showing the calculator.
+        // Apply any values handed off from the History / Eligibility screen before showing the calculator.
         calculatorPrefill.consume()?.let { p ->
             _state.update {
                 it.copy(
@@ -61,11 +75,77 @@ class CalculatorViewModel @Inject constructor(
         recompute()
     }
 
+    fun reset() {
+        val limits = _state.value.loanType.limits
+        _state.update {
+            it.copy(
+                amount = 1_000_000.0,
+                rate = limits.defaultRate,
+                tenureMonths = limits.defaultTenureMonths,
+                statusMessage = null
+            )
+        }
+        recompute()
+    }
+
+    fun clearStatusMessage() = _state.update { it.copy(statusMessage = null) }
+
+    fun saveCalculation() {
+        val s = _state.value
+        val res = s.result ?: return
+        viewModelScope.launch {
+            calculationRepository.saveCalculation(
+                Calculation(
+                    timestamp = System.currentTimeMillis(),
+                    loanType = s.loanType,
+                    mode = s.mode,
+                    principal = res.principal,
+                    annualRate = res.annualRate,
+                    tenureMonths = res.tenureMonths,
+                    emi = res.emi,
+                    totalInterest = res.totalInterest,
+                    totalPayment = res.totalPayment
+                )
+            )
+            _state.update { it.copy(statusMessage = "Calculation saved to History") }
+        }
+    }
+
+    fun trackThisLoan() {
+        val s = _state.value
+        val res = s.result ?: return
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val nextMonth = now + 30L * 24 * 60 * 60 * 1000
+            loanRepository.saveLoan(
+                Loan(
+                    name = "${s.loanType.displayName} Loan",
+                    type = s.loanType,
+                    principal = res.principal,
+                    annualRate = res.annualRate,
+                    tenureMonths = res.tenureMonths,
+                    emi = res.emi,
+                    startDate = now,
+                    paidEmiCount = 0,
+                    nextDueDate = nextMonth,
+                    createdAt = now
+                )
+            )
+            _state.update { it.copy(statusMessage = "Loan added to My Loans") }
+        }
+    }
+
     fun setLoanType(type: LoanType) = _state.update { it.copy(loanType = type) }
 
     fun setMode(mode: CalculatorMode) = _state.update { it.copy(mode = mode) }.also { recompute() }
 
     fun toggleUnit() = _state.update { it.copy(useYears = !it.useYears) }
+    fun setUseYears(useYears: Boolean) = _state.update { it.copy(useYears = useYears) }
+
+    fun setAmount(value: Double) = adjust { it.copy(amount = value.coerceAtLeast(0.0)) }
+    fun setRate(value: Double) = adjust { it.copy(rate = value.coerceIn(0.0, LoanMath.MAX_ANNUAL_RATE)) }
+    fun setTenureMonths(months: Int) = adjust { it.copy(tenureMonths = months.coerceIn(1, LoanMath.MAX_TENURE_MONTHS)) }
+    fun setEmi(value: Double) = adjust { it.copy(emi = value.coerceAtLeast(0.0)) }
 
     fun incrementAmount() = adjust { it.copy(amount = it.amount + step(it.amount)) }
     fun decrementAmount() = adjust { it.copy(amount = (it.amount - step(it.amount)).coerceAtLeast(0.0)) }
@@ -100,12 +180,12 @@ class CalculatorViewModel @Inject constructor(
                 LoanMath.calculateEmi(amount, s.rate, s.tenureMonths)
             }
             CalculatorMode.RATE -> {
-                val rate = LoanMath.calculateRate(s.amount, s.emi, s.tenureMonths).annualRate
-                LoanMath.calculateEmi(s.amount, rate, s.tenureMonths)
+                val solved = LoanMath.calculateRate(s.amount, s.emi, s.tenureMonths)
+                solved ?: LoanMath.calculateEmi(s.amount, s.rate, s.tenureMonths)
             }
             CalculatorMode.TENURE -> {
-                val tenure = LoanMath.calculateTenure(s.amount, s.rate, s.emi).tenureMonths
-                LoanMath.calculateEmi(s.amount, s.rate, tenure)
+                val solved = LoanMath.calculateTenure(s.amount, s.rate, s.emi)
+                solved ?: LoanMath.calculateEmi(s.amount, s.rate, s.tenureMonths)
             }
         }
         _state.update { it.copy(result = result) }

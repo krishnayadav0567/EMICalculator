@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.emicalculator.app.core.theme.AppPalette
 import com.emicalculator.app.domain.model.CalculatorMode
@@ -31,14 +32,14 @@ internal fun LoanTypeChips(selected: LoanType, onSelect: (LoanType) -> Unit) {
         LoanType.entries.forEach { type ->
             val isSelected = type == selected
             Text(
-                type.displayName,
+                "${type.displayName} Loan",
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(50))
                     .background(if (isSelected) AppPalette.Primary else MaterialTheme.colorScheme.surfaceContainer)
                     .clickable { onSelect(type) }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isSelected) AppPalette.OnPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

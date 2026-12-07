@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMI Calculator — Plan smarter. Borrow better.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            emeraldApp: {
+              dark: '#0B6E40',
+              primary: '#0D7A48',
+              mid: '#159154',
+              light: '#1DA35D',
+              soft: '#E6F9EE',
+              bg: '#F4F7F6'
+            }
+          },
+          boxShadow: {
+            'card': '0 8px 24px rgba(13, 122, 72, 0.06)',
+            'card-sm': '0 4px 14px rgba(13, 122, 72, 0.05)',
+            'phone': '0 28px 70px -12px rgba(11, 56, 36, 0.25), 0 0 0 1px rgba(13, 122, 72, 0.08)',
+            'btn': '0 6px 16px rgba(13, 122, 72, 0.28)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #E4F2EC 0%, #EFF4F2 48%, #E7EEEB 100%);
+      color: #111827;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide scrollbar cleanly inside mobile viewport */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle custom scrollbar for tables */
+    .thin-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].emi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].emi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3.5px solid #0D7A48;
+      box-shadow: 0 2px 8px rgba(13, 122, 72, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].emi-slider::-webkit-slider-thumb:hover,
+    input[type="range"].emi-slider::-webkit-slider-thumb:active {
+      transform: scale(1.14);
+    }
+    input[type="range"].emi-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3.5px solid #0D7A48;
+      box-shadow: 0 2px 8px rgba(13, 122, 72, 0.28);
+      cursor: pointer;
+    }
+
+    /* Screen transition animation */
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .screen-enter {
+      animation: screenFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Toast animation */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastPop 0.22s ease-out forwards;
+    }
+
+    /* Phone Shell */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 46px;
+      background: #F4F7F6;
+      position: relative;
+      overflow: hidden;
+      border: 8px solid #131B18;
+      box-shadow: 0 28px 70px -12px rgba(11, 56, 36, 0.28), 0 0 0 2px rgba(255,255,255,0.6) inset;
+      flex-shrink: 0;
+    }
+
+    /* Responsive scaling for smaller desktop/mobile screens */
+    @media (max-width: 430px) {
+      .phone-frame {
+        width: 100vw;
+        height: 100vh;
+        max-width: 100%;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    /* Gallery Mini Preview Card */
+    .gallery-thumb-wrapper {
+      width: 245px;
+      height: 528px;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 5px solid #16211D;
+      position: relative;
+      background: #F4F7F6;
+      box-shadow: 0 14px 34px rgba(13, 56, 36, 0.14);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .gallery-thumb-wrapper:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 44px rgba(13, 122, 72, 0.22);
+    }
+    .gallery-thumb-inner {
+      width: 390px;
+      height: 844px;
+      transform: scale(0.602);
+      transform-origin: top left;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Emerald Wave Header Gradient */
+    .emerald-header-bg {
+      background: linear-gradient(145deg, #0B6E40 0%, #0D7A48 45%, #1DA35D 100%);
+    }
+    .btn-emerald-pill {
+      background: linear-gradient(90deg, #199E57 0%, #0C7543 100%);
+    }
+    .btn-emerald-pill:hover {
+      filter: brightness(1.05);
+    }
+    .btn-emerald-pill:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- TOP PROTOTYPE CONTROL BAR (Outside Phone Frame) -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-emerald-900/10 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl emerald-header-bg flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9v10.5A1.5 1.5 0 006.75 21h10.5a1.5 1.5 0 001.5-1.5V9M9.75 21v-6h4.5v6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold text-gray-900 leading-tight">EMI Calculator</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Interactive Prototype</span>
+          </div>
+          <p class="text-[11px] text-gray-500 hidden sm:block">Plan smarter. Borrow better. • 12 Complete Screens</p>
+        </div>
+      </div>
+
+      <!-- View Mode Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex bg-gray-100 p-1 rounded-xl border border-gray-200/80">
+          <button id="btnViewPhone" onclick="setViewMode('phone')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-sm flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>
+            <span>Interactive Phone</span>
+          </button>
+          <button id="btnViewGallery" onclick="setViewMode('gallery')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-gray-600 hover:text-gray-900 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>All Screens Gallery</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Horizontal Quick Screen Switcher Pills (Visible in Phone Mode) -->
+    <div id="topScreenSwitcher" class="max-w-7xl mx-auto mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- MODE 1: INTERACTIVE PHONE VIEW -->
+    <div id="phoneViewContainer" class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+
+      <!-- Left Side Quick Navigator (Desktop) -->
+      <aside class="hidden xl:block w-64 bg-white/85 backdrop-blur rounded-3xl p-4 shadow-card border border-white sticky top-32">
+        <div class="flex items-center justify-between mb-3 px-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">All App Screens</span>
+          <span class="text-[11px] font-semibold text-gray-400">12</span>
+        </div>
+        <div id="sideScreenNav" class="space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+
+      <!-- CENTERED MOBILE PHONE FRAME (390x844) -->
+      <div class="relative flex flex-col items-center">
+        <div id="phoneFrame" class="phone-frame flex flex-col">
+
+          <!-- ANDROID STATUS BAR (Overlay / Top) -->
+          <div id="statusBar" class="w-full h-10 px-6 flex items-center justify-between text-[13px] font-semibold z-30 shrink-0 transition-colors duration-200 text-white bg-[#0B6E40]">
+            <div class="flex items-center gap-1.5">
+              <span class="tracking-tight font-bold">4:22</span>
+              <!-- Bell muted icon matching screenshot -->
+              <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0M18.63 13A17.89 17.89 0 0118 8M6.26 6.26A5.86 5.86 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.33-5M1 1l22 22"/>
+              </svg>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <!-- WiFi -->
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.95-2.83l1.41 1.41C9.42 15.63 10.65 15 12 15s2.58.63 3.54 1.58l1.41-1.41C15.68 13.9 13.93 13 12 13s-3.68.9-4.95 2.17zm-2.83-2.83l1.41 1.41C7.3 11.98 9.53 11 12 11s4.7.98 6.37 2.75l1.41-1.41C17.75 10.27 15.02 9 12 9s-5.75 1.27-7.78 3.34zM1.39 9.51l1.42 1.41C5.18 8.54 8.43 7 12 7s6.82 1.54 9.19 3.92l1.42-1.41C19.85 6.74 16.12 5 12 5S4.15 6.74 1.39 9.51z"/>
+              </svg>
+              <!-- Signal -->
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M2 22h20V2L2 22z"/>
+              </svg>
+              <!-- Battery -->
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- DYNAMIC SCREEN CONTENT AREA -->
+          <div id="screenContainer" class="flex-1 overflow-y-auto no-scrollbar relative bg-[#F4F7F6]">
+            <!-- Active Screen HTML injected here -->
+          </div>
+
+          <!-- BOTTOM NAVIGATION BAR (Shown on 4 primary tabs) -->
+          <nav id="bottomNav" class="bg-white border-t border-gray-100 px-3 pt-2 pb-1 shrink-0 z-30 shadow-[0_-6px_20px_rgba(0,0,0,0.03)] rounded-t-3xl">
+            <div class="grid grid-cols-4 items-center">
+              <button onclick="navigate('home')" data-tab="home" class="nav-tab flex flex-col items-center py-1 group">
+                <div class="tab-icon text-emerald-700 transition-transform group-active:scale-90">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
+                </div>
+                <span class="tab-label text-[11px] font-bold mt-0.5 text-emerald-700">Home</span>
+                <div class="tab-indicator w-12 h-1 rounded-full bg-emerald-700 mt-1.5 transition-opacity"></div>
+              </button>
+
+              <button onclick="navigate('myLoans')" data-tab="myLoans" class="nav-tab flex flex-col items-center py-1 group">
+                <div class="tab-icon text-slate-500 transition-transform group-active:scale-90">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M11.584 2.376a.75.75 0 01.832 0l9 6a.75.75 0 11-.832 1.248L12 3.901 3.416 9.624a.75.75 0 01-.832-1.248l9-6z"/><path fill-rule="evenodd" d="M20.25 10.332v9.918H21a.75.75 0 010 1.5H3a.75.75 0 010-1.5h.75v-9.918a.75.75 0 01.634-.74A49.109 49.109 0 0112 9c2.59 0 5.134.202 7.616.592a.75.75 0 01.634.74zm-7.5 2.418a.75.75 0 00-1.5 0v6.75a.75.75 0 001.5 0v-6.75zm3-.75a.75.75 0 01.75.75v6.75a.75.75 0 01-1.5 0v-6.75a.75.75 0 01.75-.75zM9 12.75a.75.75 0 00-1.5 0v6.75a.75.75 0 001.5 0v-6.75z" clip-rule="evenodd"/></svg>
+                </div>
+                <span class="tab-label text-[11px] font-medium mt-0.5 text-slate-500">My Loans</span>
+                <div class="tab-indicator w-12 h-1 rounded-full bg-emerald-700 mt-1.5 opacity-0 transition-opacity"></div>
+              </button>
+
+              <button onclick="navigate('history')" data-tab="history" class="nav-tab flex flex-col items-center py-1 group">
+                <div class="tab-icon text-slate-500 transition-transform group-active:scale-90">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 9.5L2 6.5l3-.5"/></svg>
+                </div>
+                <span class="tab-label text-[11px] font-medium mt-0.5 text-slate-500">History</span>
+                <div class="tab-indicator w-12 h-1 rounded-full bg-emerald-700 mt-1.5 opacity-0 transition-opacity"></div>
+              </button>
+
+              <button onclick="navigate('settings')" data-tab="settings" class="nav-tab flex flex-col items-center py-1 group">
+                <div class="tab-icon text-slate-500 transition-transform group-active:scale-90">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd"/></svg>
+                </div>
+                <span class="tab-label text-[11px] font-medium mt-0.5 text-slate-500">Settings</span>
+                <div class="tab-indicator w-12 h-1 rounded-full bg-emerald-700 mt-1.5 opacity-0 transition-opacity"></div>
+              </button>
+            </div>
+            <!-- Android Gesture Home Pill -->
+            <div class="w-28 h-1 bg-slate-600/80 rounded-full mx-auto mt-1.5 mb-0.5"></div>
+          </nav>
+
+          <!-- Gesture bar when Bottom Nav is hidden on sub-screens -->
+          <div id="subScreenGestureBar" class="hidden bg-[#F4F7F6] py-2 shrink-0 z-20">
+            <div class="w-28 h-1 bg-slate-500/70 rounded-full mx-auto"></div>
+          </div>
+
+          <!-- IN-APP MODAL OVERLAY (Inside Phone Frame) -->
+          <div id="inAppModal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end justify-center">
+            <div id="inAppModalContent" class="w-full bg-white rounded-t-3xl p-5 max-h-[85%] overflow-y-auto no-scrollbar shadow-2xl">
+              <!-- Dynamic Modal Content -->
+            </div>
+          </div>
+
+          <!-- IN-APP TOAST NOTIFICATION -->
+          <div id="inAppToast" class="hidden absolute bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+            <span class="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center text-[10px]">✓</span>
+            <span id="inAppToastText">Saved successfully</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MODE 2: ALL SCREENS GALLERY VIEW -->
+    <div id="galleryViewContainer" class="hidden">
+      <div class="text-center mb-6">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">All 12 Interactive App Screens</h2>
+        <p class="text-sm text-gray-500 mt-1">Click any screen below to jump straight into it inside the interactive phone.</p>
+      </div>
+      <div id="galleryGrid" class="flex flex-wrap justify-center gap-7">
+        <!-- Populated dynamically with live scaled previews -->
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. APPLICATION STATE & CONFIGURATION
+    // =========================================================================
+    const SCREEN_LIST = [
+      { id: 'home', label: 'Home', badge: 'Tab 1', showNav: true, darkStatus: true },
+      { id: 'calculate', label: 'Calculate EMI', badge: 'Core', showNav: false, darkStatus: true },
+      { id: 'amortization', label: 'Amortization', badge: 'Schedule', showNav: false, darkStatus: true },
+      { id: 'compare', label: 'Compare Loans', badge: 'Tool', showNav: false, darkStatus: true },
+      { id: 'partPayment', label: 'Part Payment', badge: 'Tool', showNav: false, darkStatus: true },
+      { id: 'eligibility', label: 'Loan Eligibility', badge: 'Tool', showNav: false, darkStatus: true },
+      { id: 'allTools', label: 'All Tools', badge: 'Hub', showNav: false, darkStatus: true },
+      { id: 'flatVsReducing', label: 'Flat vs Reducing', badge: 'Tool', showNav: false, darkStatus: true },
+      { id: 'tenureFinder', label: 'Tenure Finder', badge: 'Tool', showNav: false, darkStatus: true },
+      { id: 'myLoans', label: 'My Loans', badge: 'Tab 2', showNav: true, darkStatus: true },
+      { id: 'history', label: 'History', badge: 'Tab 3', showNav: true, darkStatus: true },
+      { id: 'settings', label: 'Settings', badge: 'Tab 4', showNav: true, darkStatus: true },
+    ];
+
+    const LOAN_DEFAULTS = {
+      'Home Loan': { amount: 1000000, rate: 8.5, tenure: 20, unit: 'years', maxAmount: 20000000 },
+      'Car Loan': { amount: 850000, rate: 9.2, tenure: 5, unit: 'years', maxAmount: 5000000 },
+      'Personal Loan': { amount: 300000, rate: 12.5, tenure: 3, unit: 'years', maxAmount: 3000000 },
+      'Education Loan': { amount: 1200000, rate: 10.0, tenure: 8, unit: 'years', maxAmount: 10000000 }
+    };
+
+    const CURRENCIES = {
+      INR: { symbol: '₹', code: 'INR', name: 'Indian Rupee' },
+      USD: { symbol: '$', code: 'USD', name: 'US Dollar' },
+      EUR: { symbol: '€', code: 'EUR', name: 'Euro' },
+      GBP: { symbol: '£', code: 'GBP', name: 'British Pound' }
+    };
+
+    const INITIAL_STATE = () => ({
+      currentScreen: 'home',
+      previousScreen: 'home',
+      viewMode: 'phone', // 'phone' | 'gallery'
+
+      settings: {
+        currency: 'INR',
+        numberFormat: 'IN', // 'IN' (1,00,000) | 'INTL' (100,000)
+        defaultTenureUnit: 'years',
+        reminders: true
+      },
+
+      // Screen 2: Calculate EMI
+      calc: {
+        loanType: 'Home Loan',
+        amount: 1000000,
+        rate: 8.5,
+        tenure: 20,
+        unit: 'years'
+      },
+
+      // Screen 3: Amortization
+      amortView: 'yearly', // 'yearly' | 'monthly'
+
+      // Screen 4: Compare Loans
+      compare: {
+        a: { amount: 2500000, rate: 8.75, tenure: 20 },
+        b: { amount: 2500000, rate: 8.35, tenure: 20 }
+      },
+
+      // Screen 5: Part Payment
+      partPay: {
+        amount: 3000000,
+        rate: 8.5,
+        tenure: 20,
+        emisPaid: 24,
+        prepayment: 300000,
+        strategy: 'tenure' // 'tenure' | 'emi'
+      },
+
+      // Screen 6: Loan Eligibility
+      eligibility: {
+        income: 120000,
+        existingEmi: 15000,
+        rate: 8.5,
+        tenure: 20,
+        foir: 50
+      },
+
+      // Bonus Tool: Flat vs Reducing
+      flatTool: {
+        amount: 500000,
+        rate: 10.5,
+        tenure: 5
+      },
+
+      // Bonus Tool: Tenure Finder
+      tenureTool: {
+        amount: 1500000,
+        rate: 8.75,
+        targetEmi: 18000
+      },
+
+      // Screen 8: My Loans
+      myLoans: [
+        {
+          id: 'loan-1',
+          name: 'Home Loan - HDFC Bank',
+          type: 'Home Loan',
+          principal: 4500000,
+          rate: 8.5,
+          totalMonths: 240,
+          paidMonths: 38,
+          emi: 39052.05,
+          nextDue: '05 Dec 2026'
+        },
+        {
+          id: 'loan-2',
+          name: 'Car Loan - Tata Nexon',
+          type: 'Car Loan',
+          principal: 950000,
+          rate: 9.1,
+          totalMonths: 60,
+          paidMonths: 22,
+          emi: 19766.44,
+          nextDue: '10 Dec 2026'
+        }
+      ],
+
+      // Screen 9: History
+      historyFilter: 'All',
+      history: [
+        {
+          id: 'hist-1',
+          loanType: 'Home Loan',
+          date: '29 Nov 2026',
+          amount: 1000000,
+          rate: 8.5,
+          tenure: 20,
+          unit: 'years',
+          emi: 8678.23
+        },
+        {
+          id: 'hist-2',
+          loanType: 'Car Loan',
+          date: '24 Nov 2026',
+          amount: 850000,
+          rate: 9.2,
+          tenure: 5,
+          unit: 'years',
+          emi: 17726.75
+        },
+        {
+          id: 'hist-3',
+          loanType: 'Personal Loan',
+          date: '18 Nov 2026',
+          amount: 300000,
+          rate: 12.5,
+          tenure: 3,
+          unit: 'years',
+          emi: 10036.09
+        },
+        {
+          id: 'hist-4',
+          loanType: 'Education Loan',
+          date: '11 Nov 2026',
+          amount: 1200000,
+          rate: 10.0,
+          tenure: 8,
+          unit: 'years',
+          emi: 18208.99
+        }
+      ]
+    });
+
+    let state = INITIAL_STATE();
+
+    // =========================================================================
+    // 2. FINANCIAL MATH & FORMATTING UTILITIES
+    // =========================================================================
+    function getCurrencySymbol() {
+      return CURRENCIES[state.settings.currency]?.symbol || '₹';
+    }
+
+    function formatCurrency(val, decimals = 0) {
+      if (isNaN(val) || !isFinite(val)) val = 0;
+      const locale = state.settings.numberFormat === 'IN' ? 'en-IN' : 'en-US';
+      const formatted = Math.abs(val).toLocaleString(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      return (val < 0 ? '-' : '') + getCurrencySymbol() + formatted;
+    }
+
+    function formatCompactCurrency(val) {
+      const sym = getCurrencySymbol();
+      if (state.settings.numberFormat === 'IN') {
+        if (val >= 10000000) return sym + (val / 10000000).toFixed(2) + ' Cr';
+        if (val >= 100000) return sym + (val / 100000).toFixed(2) + ' L';
+        if (val >= 1000) return sym + (val / 1000).toFixed(1) + 'k';
+        return formatCurrency(val, 0);
+      } else {
+        if (val >= 1000000) return sym + (val / 1000000).toFixed(2) + 'M';
+        if (val >= 1000) return sym + (val / 1000).toFixed(1) + 'k';
+        return formatCurrency(val, 0);
+      }
+    }
+
+    /**
+     * Standard EMI formula: EMI = [P * R * (1+R)^N] / [(1+R)^N - 1]
+     */
+    function calculateEMI(principal, annualRate, months) {
+      const P = Math.max(0, Number(principal) || 0);
+      const N = Math.max(1, Math.round(Number(months) || 1));
+      const r = (Math.max(0, Number(annualRate) || 0) / 12) / 100;
+
+      if (P === 0) return { emi: 0, totalPayment: 0, totalInterest: 0, principal: 0, months: N };
+      let emi;
+      if (r === 0) {
+        emi = P / N;
+      } else {
+        const factor = Math.pow(1 + r, N);
+        emi = (P * r * factor) / (factor - 1);
+      }
+      const totalPayment = emi * N;
+      const totalInterest = Math.max(0, totalPayment - P);
+      return { emi, totalPayment, totalInterest, principal: P, months: N };
+    }
+
+    /**
+     * Full month-by-month amortization schedule
+     */
+    function buildAmortization(principal, annualRate, months) {
+      const { emi } = calculateEMI(principal, annualRate, months);
+      const r = (annualRate / 12) / 100;
+      let balance = principal;
+      const monthly = [];
+      const yearly = [];
+
+      let yrP = 0, yrI = 0, yrTotal = 0;
+
+      for (let m = 1; m <= months; m++) {
+        const interest = balance * r;
+        let prin = emi - interest;
+        if (m === months || prin > balance) {
+          prin = balance;
+        }
+        const total = prin + interest;
+        balance = Math.max(0, balance - prin);
+
+        monthly.push({
+          period: `Month ${m}`,
+          principal: prin,
+          interest: interest,
+          total: total,
+          balance: balance,
+          paidPct: principal > 0 ? ((principal - balance) / principal) * 100 : 100
+        });
+
+        yrP += prin;
+        yrI += interest;
+        yrTotal += total;
+
+        if (m % 12 === 0 || m === months) {
+          const yrNum = Math.ceil(m / 12);
+          yearly.push({
+            period: `Year ${yrNum}`,
+            principal: yrP,
+            interest: yrI,
+            total: yrTotal,
+            balance: balance,
+            paidPct: principal > 0 ? ((principal - balance) / principal) * 100 : 100
+          });
+          yrP = 0; yrI = 0; yrTotal = 0;
+        }
+      }
+      return { monthly, yearly };
+    }
+
+    /**
+     * Remaining balance of an active loan after `paidMonths`
+     */
+    function getRemainingBalance(principal, annualRate, totalMonths, paidMonths) {
+      const { emi } = calculateEMI(principal, annualRate, totalMonths);
+      const r = (annualRate / 12) / 100;
+      let bal = principal;
+      const steps = Math.min(paidMonths, totalMonths);
+      for (let i = 0; i < steps; i++) {
+        const interest = bal * r;
+        const prin = Math.min(bal, emi - interest);
+        bal = Math.max(0, bal - prin);
+      }
+      return bal;
+    }
+
+    /**
+     * Part Payment (Prepayment) Calculation
+     */
+    function calculatePartPayment(P, annualRate, tenureYears, emisPaid, prepayment, strategy) {
+      const totalMonths = Math.max(1, Math.round(tenureYears * 12));
+      const paid = Math.min(Math.max(0, Math.round(emisPaid)), totalMonths - 1);
+      const orig = calculateEMI(P, annualRate, totalMonths);
+      const r = (annualRate / 12) / 100;
+
+      // Simulate up to `paid` months
+      let bal = P;
+      let paidInterest = 0;
+      for (let i = 0; i < paid; i++) {
+        const intr = bal * r;
+        const pr = Math.min(bal, orig.emi - intr);
+        bal = Math.max(0, bal - pr);
+        paidInterest += intr;
+      }
+
+      const remainingOrigMonths = totalMonths - paid;
+      const remainingOrigInterest = Math.max(0, orig.totalInterest - paidInterest);
+      const newBal = Math.max(0, bal - Math.max(0, prepayment));
+
+      if (newBal <= 0.01) {
+        return {
+          origEmi: orig.emi,
+          newEmi: 0,
+          origRemainingInterest: remainingOrigInterest,
+          newRemainingInterest: 0,
+          interestSaved: remainingOrigInterest,
+          monthsSaved: remainingOrigMonths,
+          newRemainingMonths: 0,
+          remainingBalanceBefore: bal
+        };
+      }
+
+      if (strategy === 'tenure') {
+        // Keep EMI same, count months until balance is 0
+        let b = newBal;
+        let newInt = 0;
+        let mCount = 0;
+        while (b > 0.5 && mCount < 600) {
+          const intr = b * r;
+          const pr = orig.emi - intr;
+          if (pr <= 0) break;
+          if (pr >= b) {
+            newInt += intr;
+            b = 0;
+          } else {
+            newInt += intr;
+            b -= pr;
+          }
+          mCount++;
+        }
+        return {
+          origEmi: orig.emi,
+          newEmi: orig.emi,
+          origRemainingInterest: remainingOrigInterest,
+          newRemainingInterest: newInt,
+          interestSaved: Math.max(0, remainingOrigInterest - newInt),
+          monthsSaved: Math.max(0, remainingOrigMonths - mCount),
+          newRemainingMonths: mCount,
+          remainingBalanceBefore: bal
+        };
+      } else {
+        // Reduce EMI, keep remaining months same
+        const updated = calculateEMI(newBal, annualRate, remainingOrigMonths);
+        return {
+          origEmi: orig.emi,
+          newEmi: updated.emi,
+          origRemainingInterest: remainingOrigInterest,
+          newRemainingInterest: updated.totalInterest,
+          interestSaved: Math.max(0, remainingOrigInterest - updated.totalInterest),
+          monthsSaved: 0,
+          newRemainingMonths: remainingOrigMonths,
+          remainingBalanceBefore: bal
+        };
+      }
+    }
+
+    /**
+     * Loan Eligibility Calculation
+     */
+    function calculateEligibility(income, existingEmi, annualRate, tenureYears, foir) {
+      const maxEmi = Math.max(0, (income * (foir / 100)) - existingEmi);
+      const n = Math.max(1, Math.round(tenureYears * 12));
+      const r = (annualRate / 12) / 100;
+      let maxLoan = 0;
+      if (maxEmi > 0) {
+        if (r === 0) {
+          maxLoan = maxEmi * n;
+        } else {
+          const factor = Math.pow(1 + r, n);
+          maxLoan = maxEmi * ((factor - 1) / (r * factor));
+        }
+      }
+      return { maxLoan, maxEmi };
+    }
+
+    /**
+     * Flat vs Reducing Rate Calculation
+     */
+    function calculateFlatVsReducing(P, annualRate, tenureYears) {
+      const n = Math.max(1, Math.round(tenureYears * 12));
+      const flatInterest = P * (annualRate / 100) * tenureYears;
+      const flatTotal = P + flatInterest;
+      const flatEmi = flatTotal / n;
+
+      const red = calculateEMI(P, annualRate, n);
+
+      // Binary search effective reducing rate for flat EMI
+      let lo = annualRate, hi = annualRate * 3 + 1;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        const test = calculateEMI(P, mid, n).emi;
+        if (test < flatEmi) lo = mid; else hi = mid;
+      }
+      const effectiveReducingRate = (lo + hi) / 2;
+
+      return {
+        flatEmi, flatInterest, flatTotal,
+        redEmi: red.emi, redInterest: red.totalInterest, redTotal: red.totalPayment,
+        interestDiff: Math.max(0, flatInterest - red.totalInterest),
+        effectiveReducingRate
+      };
+    }
+
+    /**
+     * Tenure Finder Calculation
+     */
+    function calculateTenureFinder(P, annualRate, targetEmi) {
+      const r = (annualRate / 12) / 100;
+      const minMonthlyInterest = P * r;
+      if (targetEmi <= minMonthlyInterest) {
+        return { valid: false, minRequired: Math.ceil(minMonthlyInterest + 100) };
+      }
+      let months;
+      if (r === 0) {
+        months = P / targetEmi;
+      } else {
+        months = Math.log(targetEmi / (targetEmi - P * r)) / Math.log(1 + r);
+      }
+      const totalMonths = Math.ceil(months);
+      const years = Math.floor(totalMonths / 12);
+      const remMonths = totalMonths % 12;
+      const totalPayment = targetEmi * months;
+      const totalInterest = Math.max(0, totalPayment - P);
+      return { valid: true, totalMonths, years, remMonths, totalPayment, totalInterest };
+    }
+
+    function formatMonthsToYrsMonths(totalMonths) {
+      const y = Math.floor(totalMonths / 12);
+      const m = totalMonths % 12;
+      if (y > 0 && m > 0) return `${y} Yr${y>1?'s':''} ${m} Mo${m>1?'s':''}`;
+      if (y > 0) return `${y} Year${y>1?'s':''}`;
+      return `${m} Month${m!==1?'s':''}`;
+    }
+
+    function getTodayFormatted() {
+      return '29 Nov 2026';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('inAppToast');
+      const txt = document.getElementById('inAppToastText');
+      txt.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('inAppModal');
+      const content = document.getElementById('inAppModalContent');
+      content.innerHTML = html;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('inAppModal').classList.add('hidden');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('inAppModal').addEventListener('click', (e) => {
+      if (e.target.id === 'inAppModal') closeModal();
+    });
+
+    // =========================================================================
+    // 3. CUSTOM SVG ILLUSTRATIONS & ICONS
+    // =========================================================================
+    function getHeroIllustrationSVG() {
+      return `
+        <svg viewBox="0 0 185 165" class="w-36 h-32 shrink-0 select-none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Soft Mint Backdrop Circle -->
+          <circle cx="96" cy="84" r="72" fill="#E3F7EC"/>
+          <ellipse cx="98" cy="146" rx="64" ry="11" fill="#CBEFD9" opacity="0.75"/>
+
+          <!-- Sparkle / Motion Lines above Calculator -->
+          <path d="M52 24L47 15M63 20L63 11M74 23L78 15" stroke="#52B75B" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- Small Green Leaf Left -->
+          <path d="M29 124C21 116 17 104 20 96C29 98 38 106 42 118L29 124Z" fill="#22A45D"/>
+          <path d="M21 98L35 117" stroke="#157A42" stroke-width="1.5" stroke-linecap="round"/>
+
+          <!-- House (Right Behind Coins) -->
+          <g transform="translate(106, 48)">
+            <!-- Chimney -->
+            <rect x="44" y="6" width="9" height="18" rx="2" fill="#178F4F"/>
+            <!-- House Body -->
+            <path d="M8 28L34 8L60 28V66C60 69 57.5 71 54.5 71H13.5C10.5 71 8 69 8 66V28Z" fill="#F8FAFC"/>
+            <path d="M44 20L60 28V66C60 69 57.5 71 54.5 71H44V20Z" fill="#E2E8F0"/>
+            <!-- Roof -->
+            <path d="M2 31L34 4L66 31" stroke="#12874A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 30L34 5L64 30" stroke="#22B567" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Windows -->
+            <rect x="27" y="29" width="12" height="12" rx="2" fill="#165B44"/>
+            <path d="M33 29V41M27 35H39" stroke="#F8FAFC" stroke-width="1.4"/>
+            <rect x="19" y="48" width="13" height="13" rx="2" fill="#165B44"/>
+            <path d="M25.5 48V61M19 54.5H32" stroke="#F8FAFC" stroke-width="1.4"/>
+            <rect x="38" y="48" width="12" height="13" rx="2" fill="#1E7155"/>
+            <path d="M44 48V61M38 54.5H50" stroke="#E2E8F0" stroke-width="1.4"/>
+          </g>
+
+          <!-- Calculator (Tilted Left) -->
+          <g transform="translate(36, 30) rotate(8)">
+            <!-- 3D Depth Shadow -->
+            <rect x="5" y="4" width="68" height="92" rx="13" fill="#1E293B"/>
+            <!-- Main Body -->
+            <rect x="0" y="0" width="68" height="92" rx="13" fill="#334155"/>
+            <rect x="2" y="2" width="64" height="88" rx="11" fill="#3F5066"/>
+            <!-- LCD Display -->
+            <rect x="9" y="10" width="50" height="18" rx="4.5" fill="#E2E8F0"/>
+            <rect x="11" y="12" width="46" height="14" rx="3" fill="#F1F5F9"/>
+            <!-- Buttons Row 1 -->
+            <rect x="9" y="35" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <rect x="27" y="35" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <rect x="45" y="35" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <!-- Buttons Row 2 -->
+            <rect x="9" y="51" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <rect x="27" y="51" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <rect x="45" y="51" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <!-- Buttons Row 3 -->
+            <rect x="9" y="67" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <rect x="27" y="67" width="14" height="11" rx="3" fill="#CBD5E1"/>
+            <!-- Orange Equals Button -->
+            <rect x="45" y="67" width="14" height="18" rx="3.5" fill="#F97316"/>
+            <path d="M49 74H55M49 78H55" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+
+          <!-- Large Green Leaf Right -->
+          <path d="M140 140C141 117 154 99 170 95C170 116 158 134 140 140Z" fill="#20A35C"/>
+          <path d="M142 138L165 103" stroke="#0F733D" stroke-width="1.8" stroke-linecap="round"/>
+
+          <!-- Stacked Gold Coins (Back Tall Stack) -->
+          <g transform="translate(105, 96)">
+            ${[36, 30, 24, 18, 12, 6, 0].map(y => `
+              <ellipse cx="18" cy="${y + 5}" rx="18" ry="6.5" fill="#D97706"/>
+              <ellipse cx="18" cy="${y + 2.5}" rx="18" ry="6.5" fill="#F59E0B"/>
+              <ellipse cx="18" cy="${y + 1.5}" rx="15" ry="4.8" fill="#FCD34D"/>
+            `).join('')}
+          </g>
+
+          <!-- Stacked Gold Coins (Front Short Stack) -->
+          <g transform="translate(76, 120)">
+            ${[18, 12, 6, 0].map(y => `
+              <ellipse cx="18" cy="${y + 5}" rx="18" ry="6.5" fill="#D97706"/>
+              <ellipse cx="18" cy="${y + 2.5}" rx="18" ry="6.5" fill="#F59E0B"/>
+              <ellipse cx="18" cy="${y + 1.5}" rx="15" ry="4.8" fill="#FDE047"/>
+            `).join('')}
+          </g>
+        </svg>
+      `;
+    }
+
+    function getLoanTypeIcon(type, colorClass = 'text-emerald-700') {
+      if (type === 'Car Loan') {
+        return `<svg class="w-6 h-6 ${colorClass}" fill="currentColor" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>`;
+      }
+      if (type === 'Personal Loan') {
+        return `<svg class="w-6 h-6 ${colorClass}" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+      }
+      if (type === 'Education Loan') {
+        return `<svg class="w-6 h-6 ${colorClass}" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>`;
+      }
+      return `<svg class="w-6 h-6 ${colorClass}" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>`;
+    }
+
+    function getSubHeaderHTML(title, subtitle = '', rightBtnHTML = '') {
+      return `
+        <div class="emerald-header-bg relative pt-2 pb-6 px-5 text-white overflow-hidden shrink-0">
+          <!-- Organic Translucent Waves -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" preserveAspectRatio="none" viewBox="0 0 390 120" fill="none">
+            <path d="M-20 80 C80 40, 190 110, 410 55 L410 130 L-20 130 Z" fill="#4ADE80"/>
+            <path d="M180 -10 C250 45, 320 25, 410 75 L410 -10 Z" fill="#86EFAC" opacity="0.5"/>
+          </svg>
+          <div class="relative z-10 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <button onclick="goBack()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+              </button>
+              <div>
+                <h2 class="text-[19px] font-bold leading-tight">${title}</h2>
+                ${subtitle ? `<p class="text-[11px] text-emerald-100/90 font-medium">${subtitle}</p>` : ''}
+              </div>
+            </div>
+            <div>${rightBtnHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. SCREEN RENDERERS (ALL 12 SCREENS)
+    // =========================================================================
+
+    // --- SCREEN 1: HOME ---
+    function renderHomeScreen() {
+      const latest = state.history[0] || {
+        loanType: 'Home Loan',
+        date: '29 Nov 2026',
+        emi: 8678.23,
+        amount: 1000000,
+        rate: 8.5,
+        tenure: 20,
+        unit: 'years'
+      };
+
+      return `
+        <div class="pb-6 bg-[#F4F7F6] min-h-full">
+          <!-- Emerald Wave Header -->
+          <div class="emerald-header-bg relative pt-3 pb-24 px-5 text-white overflow-hidden">
+            <!-- Organic Wave Overlays matching screenshot -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 390 220" fill="none">
+              <path d="M140 -10 C190 50, 260 65, 340 -10 Z" fill="#4ADE80" opacity="0.22"/>
+              <path d="M-20 140 C90 95, 195 160, 395 100 L395 230 L-20 230 Z" fill="#4ADE80" opacity="0.26"/>
+              <path d="M-20 165 C115 120, 235 185, 410 120 L410 230 L-20 230 Z" fill="#A7F3D0" opacity="0.32"/>
+            </svg>
+
+            <div class="relative z-10 flex items-center justify-between">
+              <div class="flex items-center gap-3.5">
+                <!-- Outline House Icon -->
+                <div class="w-11 h-11 flex items-center justify-center">
+                  <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9v10.5A1.5 1.5 0 006.75 21h10.5a1.5 1.5 0 001.5-1.5V9M9.75 21v-6h4.5v6"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="text-[22px] font-extrabold tracking-tight leading-tight">EMI Calculator</h1>
+                  <p class="text-[13px] text-emerald-100/95 font-medium mt-0.5">Plan smarter. Borrow better.</p>
+                </div>
+              </div>
+
+              <!-- Circular Translucent Settings Button -->
+              <button onclick="navigate('settings')" aria-label="Settings" class="w-11 h-11 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 flex items-center justify-center backdrop-blur-sm transition">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                  <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Content Overlapping Header -->
+          <div class="px-4 -mt-16 relative z-10 space-y-5">
+
+            <!-- HERO CARD -->
+            <div class="bg-white rounded-[26px] p-5 shadow-card flex items-center justify-between gap-2 overflow-hidden">
+              <div class="flex-1 min-w-0">
+                <h2 class="text-[22px] font-extrabold text-gray-900 tracking-tight leading-tight">Calculate EMI</h2>
+                <p class="text-[13px] text-slate-500 mt-1.5 leading-snug">Know your monthly payment in seconds</p>
+                <button onclick="navigate('calculate')" class="mt-4 btn-emerald-pill text-white text-[13.5px] font-bold px-5 py-2.5 rounded-full shadow-btn inline-flex items-center gap-2 transition">
+                  <span>Get Started</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                </button>
+              </div>
+              ${getHeroIllustrationSVG()}
+            </div>
+
+            <!-- QUICK TOOLS SECTION -->
+            <div>
+              <div class="flex items-center justify-between mb-3 px-0.5">
+                <div class="flex items-center gap-2">
+                  <!-- Yellow Lightning Icon -->
+                  <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5h6.25L9.5 22 19.5 10.5h-6.25L13 2z"/></svg>
+                  <h3 class="text-[16px] font-extrabold text-gray-900">Quick Tools</h3>
+                </div>
+                <button onclick="navigate('allTools')" class="text-[13px] font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-0.5">
+                  <span>View All</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2.5">
+                <!-- Calculate EMI -->
+                <button onclick="navigate('calculate')" class="bg-[#E3F7F6] hover:brightness-95 active:scale-95 transition rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center shadow-card-sm">
+                  <div class="w-9 h-9 flex items-center justify-center mb-2 text-[#1A73E8]">
+                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                  </div>
+                  <span class="text-[11px] font-bold text-gray-900 leading-tight">Calculate<br>EMI</span>
+                </button>
+
+                <!-- Loan Eligibility -->
+                <button onclick="navigate('eligibility')" class="bg-[#ECEBFF] hover:brightness-95 active:scale-95 transition rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center shadow-card-sm">
+                  <div class="w-9 h-9 flex items-center justify-center mb-2 text-[#7C3AED]">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19"/>
+                      <circle cx="7.5" cy="7.5" r="2.2" fill="currentColor"/>
+                      <circle cx="16.5" cy="16.5" r="2.2" fill="currentColor"/>
+                    </svg>
+                  </div>
+                  <span class="text-[11px] font-bold text-gray-900 leading-tight">Loan<br>Eligibility</span>
+                </button>
+
+                <!-- Part Payment -->
+                <button onclick="navigate('partPayment')" class="bg-[#FFF2E2] hover:brightness-95 active:scale-95 transition rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center shadow-card-sm">
+                  <div class="w-9 h-9 flex items-center justify-center mb-2 text-[#F97316]">
+                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/><circle cx="7.5" cy="15" r="1.4" fill="#FFF2E2"/></svg>
+                  </div>
+                  <span class="text-[11px] font-bold text-gray-900 leading-tight">Part<br>Payment</span>
+                </button>
+
+                <!-- Compare Loans -->
+                <button onclick="navigate('compare')" class="bg-[#E6F9EE] hover:brightness-95 active:scale-95 transition rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center shadow-card-sm">
+                  <div class="w-9 h-9 flex items-center justify-center mb-2 text-[#15803D]">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+                  </div>
+                  <span class="text-[11px] font-bold text-gray-900 leading-tight">Compare<br>Loans</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- RECENT CALCULATIONS -->
+            <div>
+              <div class="flex items-center justify-between mb-3 px-0.5">
+                <div class="flex items-center gap-2">
+                  <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+                  <h3 class="text-[16px] font-extrabold text-gray-900">Recent Calculations</h3>
+                </div>
+                <button onclick="navigate('history')" class="text-[12px] font-bold text-emerald-700 hover:underline">See all</button>
+              </div>
+
+              <div onclick="loadHistoryIntoCalc('${latest.id || ''}')" class="bg-white rounded-[22px] p-4 shadow-card flex items-center justify-between gap-3 cursor-pointer hover:bg-emerald-50/30 active:scale-[0.99] transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-[#E6F9EE] flex items-center justify-center shrink-0">
+                    ${getLoanTypeIcon(latest.loanType, 'text-emerald-700')}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[14px] font-bold text-gray-900 truncate">${latest.loanType}</div>
+                    <div class="text-[11.5px] text-gray-500 mt-0.5">${latest.date}</div>
+                  </div>
+                </div>
+
+                <div class="h-9 w-[1px] bg-gray-200 shrink-0"></div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <div class="text-right">
+                    <div class="text-[17px] font-extrabold text-[#0D7A48] tabular-nums leading-tight">${formatCurrency(latest.emi, 2)}</div>
+                    <div class="text-[11px] text-gray-500 font-medium mt-0.5">Monthly EMI</div>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-[#E6F9EE] flex items-center justify-center text-emerald-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TRACK YOUR LOANS BANNER -->
+            <div class="relative rounded-[22px] p-4 overflow-hidden shadow-card-sm border border-emerald-200/60" style="background: linear-gradient(135deg, #E5F9EC 0%, #D2F3DF 100%);">
+              <!-- Subtle bottom wave inside banner -->
+              <svg class="absolute bottom-0 left-0 w-full h-10 pointer-events-none opacity-45" preserveAspectRatio="none" viewBox="0 0 360 40" fill="none">
+                <path d="M0 28 Q 90 5, 180 26 T 360 14 L360 40 L0 40 Z" fill="#86EFAC"/>
+              </svg>
+              <div class="relative z-10 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-white/75 flex items-center justify-center shrink-0 text-emerald-700 shadow-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M6 16v-3m4 3v-5m4 5V9m4 7V7"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l5-3 4 1 5-4m0 0h-3m3 0v3"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[14.5px] font-extrabold text-gray-900 leading-tight">Track Your Loans</div>
+                    <div class="text-[11.5px] text-slate-600 mt-0.5 leading-tight">Keep a record of all your loans</div>
+                  </div>
+                </div>
+                <button onclick="navigate('myLoans')" class="bg-[#0C6A3E] hover:bg-[#0A5933] active:scale-95 text-white text-[12px] font-bold px-4 py-2.5 rounded-full inline-flex items-center gap-1.5 shrink-0 shadow-sm transition">
+                  <span>Try Now</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // --- SCREEN 2: CALCULATE EMI ---
+    function renderCalculateScreen() {
+      const c = state.calc;
+      const loanTypes = Object.keys(LOAN_DEFAULTS);
+      const maxAmt = LOAN_DEFAULTS[c.loanType]?.maxAmount || 20000000;
+      const maxTenure = c.unit === 'years' ? 30 : 360;
+
+      const resetBtn = `
+        <button onclick="resetCalc()" title="Reset" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182"/></svg>
+        </button>
+      `;
+
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('Calculate EMI', 'Instant monthly payment breakdown', resetBtn)}
+
+          <div class="px-4 -mt-3 relative z-10 space-y-4">
+            <!-- Loan Type Selector Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+              ${loanTypes.map(type => {
+                const active = c.loanType === type;
+                return `
+                  <button onclick="selectCalcLoanType('${type}')" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition shadow-sm ${active ? 'bg-[#0D7A48] text-white' : 'bg-white text-slate-600 hover:bg-emerald-50'}">
+                    ${type}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Live Results Card with SVG Donut -->
+            <div class="bg-white rounded-3xl p-5 shadow-card">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Monthly EMI</div>
+                  <div id="calcEmiDisplay" class="text-[28px] font-extrabold text-[#0D7A48] tabular-nums leading-tight mt-0.5">₹0</div>
+                  <div id="calcMetaSub" class="text-[11.5px] text-gray-500 mt-1">For 20 Years @ 8.5% p.a.</div>
+                </div>
+                <!-- SVG Donut Chart -->
+                <div class="relative w-24 h-24 shrink-0">
+                  <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#E2E8F0" stroke-width="12"/>
+                    <circle id="calcDonutInterest" cx="50" cy="50" r="38" fill="none" stroke="#F59E0B" stroke-width="12" stroke-dasharray="238.76" stroke-dashoffset="0" stroke-linecap="round"/>
+                    <circle id="calcDonutPrincipal" cx="50" cy="50" r="38" fill="none" stroke="#0D7A48" stroke-width="12" stroke-dasharray="238.76" stroke-dashoffset="120" stroke-linecap="round"/>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span id="calcPrincipalPct" class="text-[13px] font-extrabold text-gray-900 tabular-nums">50%</span>
+                    <span class="text-[9px] font-semibold text-gray-400">Principal</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3-Column Breakdown -->
+              <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-gray-100">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0D7A48]"></span>
+                    <span class="text-[10.5px] text-gray-500 font-medium">Principal</span>
+                  </div>
+                  <div id="calcPrincipalVal" class="text-[12.5px] font-extrabold text-gray-900 tabular-nums mt-0.5">₹0</div>
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span class="text-[10.5px] text-gray-500 font-medium">Interest</span>
+                  </div>
+                  <div id="calcInterestVal" class="text-[12.5px] font-extrabold text-gray-900 tabular-nums mt-0.5">₹0</div>
+                </div>
+                <div>
+                  <div class="text-[10.5px] text-gray-500 font-medium">Total Payable</div>
+                  <div id="calcTotalVal" class="text-[12.5px] font-extrabold text-gray-900 tabular-nums mt-0.5">₹0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inputs Card -->
+            <div class="bg-white rounded-3xl p-5 shadow-card space-y-5">
+              <!-- Loan Amount -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-bold text-gray-700">Loan Amount</label>
+                  <div class="flex items-center bg-[#F4F7F6] rounded-xl px-2.5 py-1.5 border border-gray-200 focus-within:border-emerald-600">
+                    <span class="text-xs font-bold text-emerald-700 mr-1">${getCurrencySymbol()}</span>
+                    <input id="calcAmountInput" type="number" min="10000" max="100000000" step="10000" value="${c.amount}" oninput="onCalcInput('amount', this.value)" class="w-24 bg-transparent text-right text-sm font-extrabold text-gray-900 tabular-nums outline-none"/>
+                  </div>
+                </div>
+                <input id="calcAmountSlider" type="range" min="50000" max="${maxAmt}" step="25000" value="${Math.min(c.amount, maxAmt)}" oninput="onCalcSlider('amount', this.value)" class="emi-slider"/>
+                <div class="flex justify-between text-[10px] text-gray-400 font-semibold mt-1">
+                  <span>${formatCompactCurrency(50000)}</span>
+                  <span>${formatCompactCurrency(maxAmt)}</span>
+                </div>
+              </div>
+
+              <!-- Interest Rate -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-bold text-gray-700">Interest Rate (% p.a.)</label>
+                  <div class="flex items-center bg-[#F4F7F6] rounded-xl px-2.5 py-1.5 border border-gray-200 focus-within:border-emerald-600">
+                    <input id="calcRateInput" type="number" min="1" max="30" step="0.1" value="${c.rate}" oninput="onCalcInput('rate', this.value)" class="w-14 bg-transparent text-right text-sm font-extrabold text-gray-900 tabular-nums outline-none"/>
+                    <span class="text-xs font-bold text-emerald-700 ml-1">%</span>
+                  </div>
+                </div>
+                <input id="calcRateSlider" type="range" min="1" max="24" step="0.05" value="${Math.min(c.rate, 24)}" oninput="onCalcSlider('rate', this.value)" class="emi-slider"/>
+                <div class="flex justify-between text-[10px] text-gray-400 font-semibold mt-1">
+                  <span>1%</span>
+                  <span>24%</span>
+                </div>
+              </div>
+
+              <!-- Loan Tenure -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-bold text-gray-700">Loan Tenure</label>
+                  <div class="flex items-center gap-2">
+                    <div class="flex items-center bg-[#F4F7F6] rounded-xl px-2.5 py-1.5 border border-gray-200 focus-within:border-emerald-600">
+                      <input id="calcTenureInput" type="number" min="1" max="${maxTenure}" value="${c.tenure}" oninput="onCalcInput('tenure', this.value)" class="w-12 bg-transparent text-right text-sm font-extrabold text-gray-900 tabular-nums outline-none"/>
+                    </div>
+                    <div class="inline-flex bg-[#F4F7F6] p-0.5 rounded-xl border border-gray-200">
+                      <button onclick="setCalcUnit('years')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${c.unit === 'years' ? 'bg-[#0D7A48] text-white' : 'text-gray-500'}">Yr</button>
+                      <button onclick="setCalcUnit('months')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${c.unit === 'months' ? 'bg-[#0D7A48] text-white' : 'text-gray-500'}">Mo</button>
+                    </div>
+                  </div>
+                </div>
+                <input id="calcTenureSlider" type="range" min="1" max="${maxTenure}" step="1" value="${Math.min(c.tenure, maxTenure)}" oninput="onCalcSlider('tenure', this.value)" class="emi-slider"/>
+                <div class="flex justify-between text-[10px] text-gray-400 font-semibold mt-1">
+                  <span>1 ${c.unit === 'years' ? 'Yr' : 'Mo'}</span>
+                  <span>${maxTenure} ${c.unit === 'years' ? 'Yrs' : 'Mos'}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2.5">
+              <button onclick="navigate('amortization')" class="w-full btn-emerald-pill text-white font-bold text-sm py-3.5 rounded-2xl shadow-btn flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+                <span>View Amortization Schedule</span>
+              </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="saveCurrentCalculation()" class="bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs py-3 rounded-2xl shadow-card-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+                  <span>Save Calculation</span>
+                </button>
+                <button onclick="trackCurrentLoan()" class="bg-[#E6F9EE] hover:bg-emerald-100 text-emerald-800 font-bold text-xs py-3 rounded-2xl shadow-card-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                  <span>Track This Loan</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCalcResults() {
+      const c = state.calc;
+      const months = c.unit === 'years' ? c.tenure * 12 : c.tenure;
+      const res = calculateEMI(c.amount, c.rate, months);
+
+      const emiEl = document.getElementById('calcEmiDisplay');
+      if (!emiEl) return;
+
+      emiEl.textContent = formatCurrency(res.emi, 2);
+      document.getElementById('calcMetaSub').textContent = `For ${c.tenure} ${c.unit === 'years' ? 'Years' : 'Months'} @ ${c.rate}% p.a.`;
+      document.getElementById('calcPrincipalVal').textContent = formatCurrency(res.principal, 0);
+      document.getElementById('calcInterestVal').textContent = formatCurrency(res.totalInterest, 0);
+      document.getElementById('calcTotalVal').textContent = formatCurrency(res.totalPayment, 0);
+
+      const pct = res.totalPayment > 0 ? Math.round((res.principal / res.totalPayment) * 100) : 100;
+      document.getElementById('calcPrincipalPct').textContent = pct + '%';
+
+      const circumference = 2 * Math.PI * 38; // 238.76
+      const prinOffset = circumference * (1 - (pct / 100));
+      document.getElementById('calcDonutPrincipal').setAttribute('stroke-dashoffset', prinOffset.toFixed(2));
+    }
+
+    function onCalcInput(field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.calc[field] = num;
+      const slider = document.getElementById(`calc${field.charAt(0).toUpperCase() + field.slice(1)}Slider`);
+      if (slider) slider.value = Math.min(Math.max(num, parseFloat(slider.min)), parseFloat(slider.max));
+      updateCalcResults();
+    }
+
+    function onCalcSlider(field, val) {
+      const num = parseFloat(val);
+      state.calc[field] = num;
+      const input = document.getElementById(`calc${field.charAt(0).toUpperCase() + field.slice(1)}Input`);
+      if (input) input.value = num;
+      updateCalcResults();
+    }
+
+    function selectCalcLoanType(type) {
+      const def = LOAN_DEFAULTS[type];
+      state.calc = {
+        loanType: type,
+        amount: def.amount,
+        rate: def.rate,
+        tenure: state.settings.defaultTenureUnit === 'months' ? def.tenure * 12 : def.tenure,
+        unit: state.settings.defaultTenureUnit
+      };
+      renderCurrentScreen(false);
+    }
+
+    function setCalcUnit(unit) {
+      if (state.calc.unit === unit) return;
+      if (unit === 'months') {
+        state.calc.tenure = Math.round(state.calc.tenure * 12);
+      } else {
+        state.calc.tenure = Math.max(1, Math.round(state.calc.tenure / 12));
+      }
+      state.calc.unit = unit;
+      renderCurrentScreen(false);
+    }
+
+    function resetCalc() {
+      selectCalcLoanType(state.calc.loanType);
+      showToast('Calculator reset to defaults');
+    }
+
+    function saveCurrentCalculation() {
+      const c = state.calc;
+      const months = c.unit === 'years' ? c.tenure * 12 : c.tenure;
+      const res = calculateEMI(c.amount, c.rate, months);
+      state.history.unshift({
+        id: 'hist-' + Date.now(),
+        loanType: c.loanType,
+        date: getTodayFormatted(),
+        amount: c.amount,
+        rate: c.rate,
+        tenure: c.tenure,
+        unit: c.unit,
+        emi: res.emi
+      });
+      showToast('Saved to History & Recent Calculations');
+    }
+
+    function trackCurrentLoan() {
+      const c = state.calc;
+      const months = c.unit === 'years' ? c.tenure * 12 : c.tenure;
+      const res = calculateEMI(c.amount, c.rate, months);
+      state.myLoans.unshift({
+        id: 'loan-' + Date.now(),
+        name: `${c.loanType} (${formatCompactCurrency(c.amount)})`,
+        type: c.loanType,
+        principal: c.amount,
+        rate: c.rate,
+        totalMonths: months,
+        paidMonths: 0,
+        emi: res.emi,
+        nextDue: '05 Jan 2027'
+      });
+      showToast('Added to My Loans tracker');
+    }
+
+    // --- SCREEN 3: AMORTIZATION SCHEDULE ---
+    function renderAmortizationScreen() {
+      const c = state.calc;
+      const months = c.unit === 'years' ? c.tenure * 12 : c.tenure;
+      const res = calculateEMI(c.amount, c.rate, months);
+      const { yearly, monthly } = buildAmortization(c.amount, c.rate, months);
+      const rows = state.amortView === 'yearly' ? yearly : monthly;
+
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('Amortization Schedule', `${c.loanType} • ${c.rate}% for ${c.tenure} ${c.unit}`)}
+
+          <div class="px-4 -mt-3 relative z-10 space-y-4">
+            <!-- Summary Pill Bar -->
+            <div class="bg-white rounded-3xl p-4 shadow-card grid grid-cols-3 gap-2 text-center">
+              <div>
+                <div class="text-[10.5px] font-semibold text-gray-400">Principal</div>
+                <div class="text-[13px] font-extrabold text-gray-900 tabular-nums mt-0.5">${formatCompactCurrency(res.principal)}</div>
+              </div>
+              <div class="border-x border-gray-100">
+                <div class="text-[10.5px] font-semibold text-gray-400">Interest</div>
+                <div class="text-[13px] font-extrabold text-amber-600 tabular-nums mt-0.5">${formatCompactCurrency(res.totalInterest)}</div>
+              </div>
+              <div>
+                <div class="text-[10.5px] font-semibold text-gray-400">Total Payable</div>
+                <div class="text-[13px] font-extrabold text-emerald-700 tabular-nums mt-0.5">${formatCompactCurrency(res.totalPayment)}</div>
+              </div>
+            </div>
+
+            <!-- Yearly / Monthly Toggle -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-card-sm grid grid-cols-2 gap-1">
+              <button onclick="setAmortView('yearly')" class="py-2 rounded-xl text-xs font-bold transition ${state.amortView === 'yearly' ? 'bg-[#0D7A48] text-white shadow-sm' : 'text-gray-500'}">Yearly Breakdown</button>
+              <button onclick="setAmortView('monthly')" class="py-2 rounded-xl text-xs font-bold transition ${state.amortView === 'monthly' ? 'bg-[#0D7A48] text-white shadow-sm' : 'text-gray-500'}">Monthly (${months})</button>
+            </div>
+
+            <!-- Schedule Table Card -->
+            <div class="bg-white rounded-3xl shadow-card overflow-hidden">
+              <div class="grid grid-cols-12 bg-emerald-50/80 px-3.5 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
+                <div class="col-span-3">${state.amortView === 'yearly' ? 'Year' : 'Month'}</div>
+                <div class="col-span-3 text-right">Principal</div>
+                <div class="col-span-3 text-right">Interest</div>
+                <div class="col-span-3 text-right">Balance</div>
+              </div>
+
+              <div class="divide-y divide-gray-100 max-h-[450px] overflow-y-auto thin-scroll">
+                ${rows.map(row => `
+                  <div class="px-3.5 py-2.5 hover:bg-emerald-50/30 transition">
+                    <div class="grid grid-cols-12 items-center text-[11.5px] tabular-nums">
+                      <div class="col-span-3 font-bold text-gray-800">${row.period}</div>
+                      <div class="col-span-3 text-right font-semibold text-emerald-700">${formatCompactCurrency(row.principal)}</div>
+                      <div class="col-span-3 text-right font-semibold text-amber-600">${formatCompactCurrency(row.interest)}</div>
+                      <div class="col-span-3 text-right font-bold text-gray-900">${formatCompactCurrency(row.balance)}</div>
+                    </div>
+                    <!-- Mini Progress Bar -->
+                    <div class="w-full h-1.5 bg-gray-100 rounded-full mt-1.5 overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-700 rounded-full" style="width: ${Math.min(100, row.paidPct).toFixed(1)}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAmortView(mode) {
+      state.amortView = mode;
+      renderCurrentScreen(false);
+    }
+
+    // --- SCREEN 4: COMPARE LOANS ---
+    function renderCompareScreen() {
+      const a = state.compare.a;
+      const b = state.compare.b;
+
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('Compare Loans', 'Side-by-side loan offer analysis')}
+
+          <div class="px-4 -mt-3 relative z-10 space-y-4">
+            <!-- Verdict Banner -->
+            <div id="compareVerdict" class="rounded-3xl p-4 text-white shadow-card emerald-header-bg">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Side-by-Side Input Cards -->
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Loan A -->
+              <div class="bg-white rounded-3xl p-3.5 shadow-card border-t-4 border-[#1A73E8] space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-[#1A73E8]">LOAN A</span>
+                  <span class="w-2 h-2 rounded-full bg-[#1A73E8]"></span>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-gray-400">Amount (${getCurrencySymbol()})</label>
+                  <input type="number" value="${a.amount}" oninput="onCompareInput('a','amount',this.value)" class="w-full mt-0.5 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-xs font-extrabold text-gray-900 tabular-nums outline-none border border-transparent focus:border-blue-500"/>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-gray-400">Interest (% p.a.)</label>
+                  <input type="number" step="0.05" value="${a.rate}" oninput="onCompareInput('a','rate',this.value)" class="w-full mt-0.5 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-xs font-extrabold text-gray-900 tabular-nums outline-none border border-transparent focus:border-blue-500"/>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-gray-400">Tenure (Years)</label>
+                  <input type="number" min="1" max="40" value="${a.tenure}" oninput="onCompareInput('a','tenure',this.value)" class="w-full mt-0.5 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-xs font-extrabold text-gray-900 tabular-nums outline-none border border-transparent focus:border-blue-500"/>
+                </div>
+              </div>
+
+              <!-- Loan B -->
+              <div class="bg-white rounded-3xl p-3.5 shadow-card border-t-4 border-[#0D7A48] space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-[#0D7A48]">LOAN B</span>
+                  <span class="w-2 h-2 rounded-full bg-[#0D7A48]"></span>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-gray-400">Amount (${getCurrencySymbol()})</label>
+                  <input type="number" value="${b.amount}" oninput="onCompareInput('b','amount',this.value)" class="w-full mt-0.5 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-xs font-extrabold text-gray-900 tabular-nums outline-none border border-transparent focus:border-emerald-600"/>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-gray-400">Interest (% p.a.)</label>
+                  <input type="number" step="0.05" value="${b.rate}" oninput="onCompareInput('b','rate',this.value)" class="w-full mt-0.5 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-xs font-extrabold text-gray-900 tabular-nums outline-none border border-transparent focus:border-emerald-600"/>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-gray-400">Tenure (Years)</label>
+                  <input type="number" min="1" max="40" value="${b.tenure}" oninput="onCompareInput('b','tenure',this.value)" class="w-full mt-0.5 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-xs font-extrabold text-gray-900 tabular-nums outline-none border border-transparent focus:border-emerald-600"/>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="bg-white rounded-3xl p-4 shadow-card">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400 mb-3">Detailed Comparison</h3>
+              <div id="compareTableBody" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCompareResults() {
+      const verdictEl = document.getElementById('compareVerdict');
+      const tableEl = document.getElementById('compareTableBody');
+      if (!verdictEl || !tableEl) return;
+
+      const a = state.compare.a;
+      const b = state.compare.b;
+      const resA = calculateEMI(a.amount, a.rate, a.tenure * 12);
+      const resB = calculateEMI(b.amount, b.rate, b.tenure * 12);
+
+      const diffTotal = resA.totalPayment - resB.totalPayment;
+      const diffEmi = resA.emi - resB.emi;
+      const diffInt = resA.totalInterest - resB.totalInterest;
+
+      if (Math.abs(diffTotal) < 1) {
+        verdictEl.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Comparison Verdict</div>
+          <div class="text-base font-extrabold mt-0.5">Both loans cost the exact same!</div>
+        `;
+      } else {
+        const winner = diffTotal > 0 ? 'Loan B' : 'Loan A';
+        const savings = Math.abs(diffTotal);
+        verdictEl.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Best Option</div>
+              <div class="text-[17px] font-extrabold mt-0.5">${winner} saves you ${formatCurrency(savings, 0)}!</div>
+              <div class="text-[11.5px] text-emerald-100 mt-0.5">Lower total payable over full tenure</div>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl">🏆</div>
+          </div>
+        `;
+      }
+
+      const rows = [
+        { label: 'Monthly EMI', valA: formatCurrency(resA.emi, 2), valB: formatCurrency(resB.emi, 2), diff: diffEmi, decimals: 2 },
+        { label: 'Total Interest', valA: formatCurrency(resA.totalInterest, 0), valB: formatCurrency(resB.totalInterest, 0), diff: diffInt, decimals: 0 },
+        { label: 'Total Payable', valA: formatCurrency(resA.totalPayment, 0), valB: formatCurrency(resB.totalPayment, 0), diff: diffTotal, decimals: 0 }
+      ];
+
+      tableEl.innerHTML = rows.map(r => {
+        const bCheaper = r.diff > 0.5;
+        const aCheaper = r.diff < -0.5;
+        return `
+          <div class="bg-[#F4F7F6] rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-gray-500">${r.label}</span>
+              <span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full ${bCheaper ? 'bg-emerald-100 text-emerald-800' : aCheaper ? 'bg-blue-100 text-blue-800' : 'bg-gray-200 text-gray-600'}">
+                ${Math.abs(r.diff) < 1 ? 'Same' : (bCheaper ? `B saves ${formatCurrency(Math.abs(r.diff), r.decimals)}` : `A saves ${formatCurrency(Math.abs(r.diff), r.decimals)}`)}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-sm font-extrabold tabular-nums">
+              <div class="${aCheaper ? 'text-blue-700' : 'text-gray-800'}">A: ${r.valA}</div>
+              <div class="text-right ${bCheaper ? 'text-emerald-700' : 'text-gray-800'}">B: ${r.valB}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onCompareInput(which, field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.compare[which][field] = Math.max(0, num);
+      updateCompareResults();
+    }
+
+    // --- SCREEN 5: PART PAYMENT (PREPAYMENT) ---
+    function renderPartPaymentScreen() {
+      const p = state.partPay;
+
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('Part Payment', 'See how prepayment cuts your interest')}
+
+          <div class="px-4 -mt-3 relative z-10 space-y-4">
+            <!-- Strategy Toggle -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-card-sm grid grid-cols-2 gap-1">
+              <button onclick="setPartPayStrategy('tenure')" class="py-2.5 rounded-xl text-xs font-bold transition ${p.strategy === 'tenure' ? 'bg-[#0D7A48] text-white shadow-sm' : 'text-gray-500'}">Reduce Tenure</button>
+              <button onclick="setPartPayStrategy('emi')" class="py-2.5 rounded-xl text-xs font-bold transition ${p.strategy === 'emi' ? 'bg-[#0D7A48] text-white shadow-sm' : 'text-gray-500'}">Reduce EMI</button>
+            </div>
+
+            <!-- Highlighted Savings Card -->
+            <div id="partPayResultCard" class="emerald-header-bg rounded-3xl p-5 text-white shadow-card">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Inputs Card -->
+            <div class="bg-white rounded-3xl p-5 shadow-card space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[11px] font-bold text-gray-500">Original Loan (${getCurrencySymbol()})</label>
+                  <input type="number" value="${p.amount}" oninput="onPartPayInput('amount', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-gray-500">Interest Rate (%)</label>
+                  <input type="number" step="0.1" value="${p.rate}" oninput="onPartPayInput('rate', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[11px] font-bold text-gray-500">Orig. Tenure (Yrs)</label>
+                  <input type="number" min="1" max="35" value="${p.tenure}" oninput="onPartPayInput('tenure', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-gray-500">EMIs Already Paid</label>
+                  <input type="number" min="0" max="360" value="${p.emisPaid}" oninput="onPartPayInput('emisPaid', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-bold text-gray-700">Part Payment Amount</label>
+                  <div class="flex items-center bg-[#FFF2E2] rounded-xl px-2.5 py-1 border border-orange-200">
+                    <span class="text-xs font-bold text-orange-600 mr-1">${getCurrencySymbol()}</span>
+                    <input id="ppPrepayInput" type="number" value="${p.prepayment}" oninput="onPartPayInput('prepayment', this.value)" class="w-24 bg-transparent text-right text-sm font-extrabold text-orange-700 tabular-nums outline-none"/>
+                  </div>
+                </div>
+                <input id="ppPrepaySlider" type="range" min="10000" max="2000000" step="10000" value="${Math.min(p.prepayment, 2000000)}" oninput="onPartPaySlider(this.value)" class="emi-slider"/>
+              </div>
+            </div>
+
+            <!-- Before vs After Bar Visual -->
+            <div id="partPayCompareCard" class="bg-white rounded-3xl p-4 shadow-card">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePartPayResults() {
+      const card = document.getElementById('partPayResultCard');
+      const cmp = document.getElementById('partPayCompareCard');
+      if (!card || !cmp) return;
+
+      const p = state.partPay;
+      const res = calculatePartPayment(p.amount, p.rate, p.tenure, p.emisPaid, p.prepayment, p.strategy);
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Total Interest Saved</div>
+            <div class="text-[28px] font-extrabold tabular-nums leading-tight mt-0.5">${formatCurrency(res.interestSaved, 0)}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold">
+            ${p.strategy === 'tenure' ? 'Tenure Cut' : 'EMI Cut'}
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-white/15">
+          ${p.strategy === 'tenure' ? `
+            <div>
+              <div class="text-[10.5px] text-emerald-100">Tenure Reduced</div>
+              <div class="text-sm font-extrabold mt-0.5">${formatMonthsToYrsMonths(res.monthsSaved)}</div>
+            </div>
+            <div>
+              <div class="text-[10.5px] text-emerald-100">Monthly EMI (Same)</div>
+              <div class="text-sm font-extrabold tabular-nums mt-0.5">${formatCurrency(res.origEmi, 0)}</div>
+            </div>
+          ` : `
+            <div>
+              <div class="text-[10.5px] text-emerald-100">New Monthly EMI</div>
+              <div class="text-sm font-extrabold tabular-nums mt-0.5">${formatCurrency(res.newEmi, 2)}</div>
+            </div>
+            <div>
+              <div class="text-[10.5px] text-emerald-100">Monthly Savings</div>
+              <div class="text-sm font-extrabold tabular-nums mt-0.5">${formatCurrency(Math.max(0, res.origEmi - res.newEmi), 2)}/mo</div>
+            </div>
+          `}
+        </div>
+      `;
+
+      const maxInt = Math.max(res.origRemainingInterest, 1);
+      const afterPct = Math.min(100, (res.newRemainingInterest / maxInt) * 100);
+
+      cmp.innerHTML = `
+        <div class="text-xs font-extrabold text-gray-800 mb-3">Remaining Interest: Before vs. After</div>
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-gray-500">Before Part Payment</span>
+              <span class="text-gray-800 tabular-nums">${formatCurrency(res.origRemainingInterest, 0)}</span>
+            </div>
+            <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-emerald-700">After Part Payment</span>
+              <span class="text-emerald-700 tabular-nums">${formatCurrency(res.newRemainingInterest, 0)}</span>
+            </div>
+            <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: ${afterPct.toFixed(1)}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setPartPayStrategy(s) {
+      state.partPay.strategy = s;
+      renderCurrentScreen(false);
+    }
+    function onPartPayInput(field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.partPay[field] = Math.max(0, num);
+      if (field === 'prepayment') {
+        const sl = document.getElementById('ppPrepaySlider');
+        if (sl) sl.value = Math.min(num, 2000000);
+      }
+      updatePartPayResults();
+    }
+    function onPartPaySlider(val) {
+      state.partPay.prepayment = parseFloat(val);
+      const inp = document.getElementById('ppPrepayInput');
+      if (inp) inp.value = val;
+      updatePartPayResults();
+    }
+
+    // --- SCREEN 6: LOAN ELIGIBILITY ---
+    function renderEligibilityScreen() {
+      const e = state.eligibility;
+
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('Loan Eligibility', 'Find your maximum borrowing power')}
+
+          <div class="px-4 -mt-3 relative z-10 space-y-4">
+            <!-- Result Card -->
+            <div id="eligResultCard" class="bg-white rounded-3xl p-5 shadow-card border-t-4 border-[#7C3AED]">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Inputs Card -->
+            <div class="bg-white rounded-3xl p-5 shadow-card space-y-4">
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-xs font-bold text-gray-700">Monthly Net Income</label>
+                  <div class="flex items-center bg-[#F4F7F6] rounded-xl px-2.5 py-1 border border-gray-200">
+                    <span class="text-xs font-bold text-emerald-700 mr-1">${getCurrencySymbol()}</span>
+                    <input id="eligIncomeInput" type="number" value="${e.income}" oninput="onEligInput('income', this.value)" class="w-24 bg-transparent text-right text-sm font-extrabold text-gray-900 tabular-nums outline-none"/>
+                  </div>
+                </div>
+                <input id="eligIncomeSlider" type="range" min="15000" max="500000" step="5000" value="${Math.min(e.income, 500000)}" oninput="onEligSlider('income', this.value)" class="emi-slider"/>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-xs font-bold text-gray-700">Existing Monthly EMIs</label>
+                  <div class="flex items-center bg-[#F4F7F6] rounded-xl px-2.5 py-1 border border-gray-200">
+                    <span class="text-xs font-bold text-emerald-700 mr-1">${getCurrencySymbol()}</span>
+                    <input id="eligExistingInput" type="number" value="${e.existingEmi}" oninput="onEligInput('existingEmi', this.value)" class="w-24 bg-transparent text-right text-sm font-extrabold text-gray-900 tabular-nums outline-none"/>
+                  </div>
+                </div>
+                <input id="eligExistingSlider" type="range" min="0" max="200000" step="1000" value="${Math.min(e.existingEmi, 200000)}" oninput="onEligSlider('existingEmi', this.value)" class="emi-slider"/>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label class="text-[10.5px] font-bold text-gray-500">Interest (%)</label>
+                  <input type="number" step="0.1" value="${e.rate}" oninput="onEligInput('rate', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200"/>
+                </div>
+                <div>
+                  <label class="text-[10.5px] font-bold text-gray-500">Tenure (Yrs)</label>
+                  <input type="number" min="1" max="30" value="${e.tenure}" oninput="onEligInput('tenure', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200"/>
+                </div>
+                <div>
+                  <label class="text-[10.5px] font-bold text-gray-500">FOIR (%)</label>
+                  <input type="number" min="20" max="80" value="${e.foir}" oninput="onEligInput('foir', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateEligibilityResults() {
+      const card = document.getElementById('eligResultCard');
+      if (!card) return;
+      const e = state.eligibility;
+      const { maxLoan, maxEmi } = calculateEligibility(e.income, e.existingEmi, e.rate, e.tenure, e.foir);
+
+      card.innerHTML = `
+        <div class="text-[11px] font-bold uppercase tracking-wider text-purple-600">Maximum Eligible Loan</div>
+        <div class="text-[28px] font-extrabold text-gray-900 tabular-nums mt-0.5">${formatCurrency(maxLoan, 0)}</div>
+        <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 text-xs">
+          <span class="text-gray-500 font-medium">Max Affordable EMI</span>
+          <span class="font-extrabold text-emerald-700 tabular-nums">${formatCurrency(maxEmi, 0)} / month</span>
+        </div>
+        <button onclick="useEligibleLoanInCalc(${Math.round(maxLoan)})" class="mt-4 w-full btn-emerald-pill text-white text-xs font-bold py-3 rounded-2xl shadow-btn flex items-center justify-center gap-1.5 transition">
+          <span>Calculate EMI with this amount</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+        </button>
+      `;
+    }
+
+    function onEligInput(field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.eligibility[field] = Math.max(0, num);
+      if (field === 'income') {
+        const s = document.getElementById('eligIncomeSlider');
+        if (s) s.value = Math.min(num, 500000);
+      }
+      if (field === 'existingEmi') {
+        const s = document.getElementById('eligExistingSlider');
+        if (s) s.value = Math.min(num, 200000);
+      }
+      updateEligibilityResults();
+    }
+    function onEligSlider(field, val) {
+      state.eligibility[field] = parseFloat(val);
+      const id = field === 'income' ? 'eligIncomeInput' : 'eligExistingInput';
+      const inp = document.getElementById(id);
+      if (inp) inp.value = val;
+      updateEligibilityResults();
+    }
+    function useEligibleLoanInCalc(amount) {
+      if (amount <= 0) {
+        showToast('Eligible amount must be greater than 0');
+        return;
+      }
+      state.calc.amount = amount;
+      state.calc.rate = state.eligibility.rate;
+      state.calc.tenure = state.eligibility.tenure;
+      state.calc.unit = 'years';
+      navigate('calculate');
+      showToast('Loaded eligible loan amount');
+    }
+
+    // --- SCREEN 7: ALL TOOLS ---
+    function renderAllToolsScreen() {
+      const tools = [
+        {
+          id: 'calculate',
+          title: 'Calculate EMI',
+          desc: 'Home, Car, Personal & Edu loans',
+          bg: 'bg-[#E3F7F6]',
+          iconColor: 'text-[#1A73E8]',
+          icon: `<svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>`
+        },
+        {
+          id: 'compare',
+          title: 'Compare Loans',
+          desc: 'Find the cheaper loan offer',
+          bg: 'bg-[#E6F9EE]',
+          iconColor: 'text-[#15803D]',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>`
+        },
+        {
+          id: 'partPayment',
+          title: 'Part Payment',
+          desc: 'Prepayment savings calculator',
+          bg: 'bg-[#FFF2E2]',
+          iconColor: 'text-[#F97316]',
+          icon: `<svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>`
+        },
+        {
+          id: 'eligibility',
+          title: 'Loan Eligibility',
+          desc: 'Max loan based on your income',
+          bg: 'bg-[#ECEBFF]',
+          iconColor: 'text-[#7C3AED]',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.2" fill="currentColor"/><circle cx="16.5" cy="16.5" r="2.2" fill="currentColor"/></svg>`
+        },
+        {
+          id: 'flatVsReducing',
+          title: 'Flat vs Reducing',
+          desc: 'Uncover true effective interest',
+          bg: 'bg-[#FCE7F3]',
+          iconColor: 'text-[#DB2777]',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>`
+        },
+        {
+          id: 'tenureFinder',
+          title: 'Tenure Finder',
+          desc: 'Find payoff time for target EMI',
+          bg: 'bg-[#FEF9C3]',
+          iconColor: 'text-[#CA8A04]',
+          icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>`
+        }
+      ];
+
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('All Financial Tools', 'Smart calculators for every borrowing need')}
+
+          <div class="px-4 -mt-3 relative z-10 grid grid-cols-2 gap-3.5">
+            ${tools.map(t => `
+              <button onclick="navigate('${t.id}')" class="bg-white rounded-3xl p-4 shadow-card text-left hover:bg-emerald-50/40 active:scale-[0.98] transition flex flex-col justify-between">
+                <div class="w-12 h-12 rounded-2xl ${t.bg} ${t.iconColor} flex items-center justify-center mb-3.5">
+                  ${t.icon}
+                </div>
+                <div>
+                  <div class="text-[14px] font-extrabold text-gray-900 leading-snug">${t.title}</div>
+                  <div class="text-[11px] text-gray-500 mt-1 leading-snug">${t.desc}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- BONUS SCREEN: FLAT VS REDUCING RATE ---
+    function renderFlatVsReducingScreen() {
+      const f = state.flatTool;
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('Flat vs Reducing Rate', 'Discover the real cost of flat-rate loans')}
+
+          <div class="px-4 -mt-3 relative z-10 space-y-4">
+            <div id="flatResultCard" class="bg-white rounded-3xl p-5 shadow-card"></div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-card space-y-4">
+              <div>
+                <label class="text-xs font-bold text-gray-700">Loan Amount (${getCurrencySymbol()})</label>
+                <input type="number" value="${f.amount}" oninput="onFlatInput('amount', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-bold text-gray-700">Interest Rate (%)</label>
+                  <input type="number" step="0.1" value="${f.rate}" oninput="onFlatInput('rate', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-gray-700">Tenure (Years)</label>
+                  <input type="number" min="1" max="30" value="${f.tenure}" oninput="onFlatInput('tenure', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateFlatResults() {
+      const card = document.getElementById('flatResultCard');
+      if (!card) return;
+      const f = state.flatTool;
+      const r = calculateFlatVsReducing(f.amount, f.rate, f.tenure);
+      card.innerHTML = `
+        <div class="bg-[#FCE7F3] rounded-2xl p-3.5 mb-4">
+          <div class="text-[11px] font-bold text-pink-700">Effective Reducing Rate of ${f.rate}% Flat</div>
+          <div class="text-2xl font-extrabold text-pink-900 tabular-nums mt-0.5">${r.effectiveReducingRate.toFixed(2)}% p.a.</div>
+          <div class="text-[11px] text-pink-800/80 mt-0.5">Flat rate costs <strong>${formatCurrency(r.interestDiff, 0)}</strong> extra interest!</div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-[#F4F7F6] rounded-2xl p-3">
+            <div class="text-[10.5px] font-bold text-gray-500">FLAT RATE</div>
+            <div class="text-base font-extrabold text-gray-900 tabular-nums mt-1">${formatCurrency(r.flatEmi, 0)}<span class="text-[10px] font-medium">/mo</span></div>
+            <div class="text-[11px] text-gray-500 mt-1">Int: ${formatCompactCurrency(r.flatInterest)}</div>
+          </div>
+          <div class="bg-[#E6F9EE] rounded-2xl p-3">
+            <div class="text-[10.5px] font-bold text-emerald-800">REDUCING RATE</div>
+            <div class="text-base font-extrabold text-emerald-800 tabular-nums mt-1">${formatCurrency(r.redEmi, 0)}<span class="text-[10px] font-medium">/mo</span></div>
+            <div class="text-[11px] text-emerald-700 mt-1">Int: ${formatCompactCurrency(r.redInterest)}</div>
+          </div>
+        </div>
+      `;
+    }
+    function onFlatInput(field, val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return;
+      state.flatTool[field] = Math.max(0.1, n);
+      updateFlatResults();
+    }
+
+    // --- BONUS SCREEN: TENURE FINDER ---
+    function renderTenureFinderScreen() {
+      const t = state.tenureTool;
+      return `
+        <div class="pb-8 bg-[#F4F7F6] min-h-full">
+          ${getSubHeaderHTML('Tenure Finder', 'Calculate payoff time for your budget EMI')}
+
+          <div class="px-4 -mt-3 relative z-10 space-y-4">
+            <div id="tenureResultCard" class="emerald-header-bg rounded-3xl p-5 text-white shadow-card"></div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-card space-y-4">
+              <div>
+                <label class="text-xs font-bold text-gray-700">Loan Amount (${getCurrencySymbol()})</label>
+                <input type="number" value="${t.amount}" oninput="onTenureInput('amount', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-gray-700">Interest Rate (% p.a.)</label>
+                <input type="number" step="0.1" value="${t.rate}" oninput="onTenureInput('rate', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-gray-700">Target Monthly EMI (${getCurrencySymbol()})</label>
+                <input type="number" value="${t.targetEmi}" oninput="onTenureInput('targetEmi', this.value)" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-extrabold text-gray-900 tabular-nums outline-none border border-gray-200 focus:border-emerald-600"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTenureResults() {
+      const card = document.getElementById('tenureResultCard');
+      if (!card) return;
+      const t = state.tenureTool;
+      const res = calculateTenureFinder(t.amount, t.rate, t.targetEmi);
+      if (!res.valid) {
+        card.innerHTML = `
+          <div class="text-xs font-bold text-amber-200">Target EMI Too Low</div>
+          <div class="text-base font-extrabold mt-1">Minimum EMI needed: ${formatCurrency(res.minRequired, 0)}</div>
+          <div class="text-xs text-emerald-100 mt-1">Your EMI must exceed the monthly interest to reduce principal.</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Estimated Loan Tenure</div>
+          <div class="text-[26px] font-extrabold mt-0.5">${formatMonthsToYrsMonths(res.totalMonths)}</div>
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/15 text-xs">
+            <div>
+              <div class="text-emerald-100">Total Interest</div>
+              <div class="font-extrabold tabular-nums mt-0.5">${formatCurrency(res.totalInterest, 0)}</div>
+            </div>
+            <div>
+              <div class="text-emerald-100">Total Payment</div>
+              <div class="font-extrabold tabular-nums mt-0.5">${formatCurrency(res.totalPayment, 0)}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+    function onTenureInput(field, val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return;
+      state.tenureTool[field] = Math.max(0, n);
+      updateTenureResults();
+    }
+
+    // --- SCREEN 8: MY LOANS (TAB 2) ---
+    function renderMyLoansScreen() {
+      let totalRemaining = 0;
+      let totalPrincipal = 0;
+      let combinedEmi = 0;
+
+      const enriched = state.myLoans.map(l => {
+        const rem = getRemainingBalance(l.principal, l.rate, l.totalMonths, l.paidMonths);
+        totalRemaining += rem;
+        totalPrincipal += l.principal;
+        combinedEmi += l.emi;
+        const pct = l.totalMonths > 0 ? Math.min(100, (l.paidMonths / l.totalMonths) * 100) : 0;
+        return { ...l, remaining: rem, pct };
+      });
+
+      const overallPaidPct = totalPrincipal > 0 ? Math.max(0, Math.min(100, ((totalPrincipal - totalRemaining) / totalPrincipal) * 100)) : 0;
+
+      return `
+        <div class="pb-6 bg-[#F4F7F6] min-h-full">
+          <!-- Emerald Summary Header -->
+          <div class="emerald-header-bg relative pt-3 pb-16 px-5 text-white overflow-hidden">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" preserveAspectRatio="none" viewBox="0 0 390 180" fill="none">
+              <path d="M-20 120 C110 70, 220 150, 410 90 L410 190 L-20 190 Z" fill="#4ADE80"/>
+            </svg>
+            <div class="relative z-10 flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-[21px] font-extrabold">My Loans</h2>
+                <p class="text-xs text-emerald-100">${state.myLoans.length} active loan${state.myLoans.length !== 1 ? 's' : ''} tracked</p>
+              </div>
+              <button onclick="openAddLoanModal()" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-full backdrop-blur-sm transition">
+                + Add Loan
+              </button>
+            </div>
+
+            <div class="relative z-10 grid grid-cols-2 gap-3 bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15">
+              <div>
+                <div class="text-[10.5px] text-emerald-100 font-semibold">Total Remaining Debt</div>
+                <div class="text-lg font-extrabold tabular-nums mt-0.5">${formatCurrency(totalRemaining, 0)}</div>
+              </div>
+              <div>
+                <div class="text-[10.5px] text-emerald-100 font-semibold">Combined Monthly EMI</div>
+                <div class="text-lg font-extrabold tabular-nums mt-0.5">${formatCurrency(combinedEmi, 0)}</div>
+              </div>
+              <div class="col-span-2 pt-1">
+                <div class="flex justify-between text-[10.5px] font-semibold text-emerald-100 mb-1">
+                  <span>Overall Repayment Progress</span>
+                  <span>${overallPaidPct.toFixed(1)}% Paid</span>
+                </div>
+                <div class="w-full h-2 bg-black/20 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-300 rounded-full" style="width: ${overallPaidPct.toFixed(1)}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Loans List -->
+          <div class="px-4 -mt-9 relative z-10 space-y-3.5">
+            ${enriched.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center shadow-card">
+                <div class="text-3xl mb-2">🏦</div>
+                <div class="text-sm font-extrabold text-gray-900">No Active Loans Tracked</div>
+                <p class="text-xs text-gray-500 mt-1">Add your existing loans to track EMIs and balances.</p>
+              </div>
+            ` : enriched.map(l => `
+              <div onclick="openLoanDetailModal('${l.id}')" class="bg-white rounded-3xl p-4 shadow-card cursor-pointer hover:bg-emerald-50/30 active:scale-[0.99] transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-[#E6F9EE] flex items-center justify-center shrink-0">
+                      ${getLoanTypeIcon(l.type, 'text-emerald-700')}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[14px] font-extrabold text-gray-900 truncate">${l.name}</div>
+                      <div class="text-[11px] text-gray-500 mt-0.5">Next Due: <span class="font-bold text-gray-700">${l.nextDue}</span></div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-[15px] font-extrabold text-emerald-700 tabular-nums">${formatCurrency(l.emi, 0)}</div>
+                    <div class="text-[10px] text-gray-400 font-semibold">/ month</div>
+                  </div>
+                </div>
+
+                <div class="mt-3.5 pt-3 border-t border-gray-100">
+                  <div class="flex justify-between text-[11px] mb-1.5">
+                    <span class="text-gray-500 font-medium">${l.paidMonths} of ${l.totalMonths} EMIs paid</span>
+                    <span class="font-extrabold text-gray-800 tabular-nums">Bal: ${formatCompactCurrency(l.remaining)}</span>
+                  </div>
+                  <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-700 rounded-full" style="width: ${l.pct.toFixed(1)}%"></div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+
+            <button onclick="openAddLoanModal()" class="w-full py-3.5 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+              <span>+ Add New Loan</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openLoanDetailModal(loanId) {
+      const l = state.myLoans.find(x => x.id === loanId);
+      if (!l) return;
+      const rem = getRemainingBalance(l.principal, l.rate, l.totalMonths, l.paidMonths);
+      openModal(`
+        <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#E6F9EE] flex items-center justify-center">${getLoanTypeIcon(l.type)}</div>
+            <div>
+              <h3 class="text-base font-extrabold text-gray-900">${l.name}</h3>
+              <p class="text-xs text-gray-500">${l.type} • ${l.rate}% p.a.</p>
+            </div>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 font-bold text-sm">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="bg-[#F4F7F6] rounded-2xl p-3">
+            <div class="text-[10.5px] text-gray-500 font-semibold">Monthly EMI</div>
+            <div class="text-base font-extrabold text-emerald-700 tabular-nums mt-0.5">${formatCurrency(l.emi, 2)}</div>
+          </div>
+          <div class="bg-[#F4F7F6] rounded-2xl p-3">
+            <div class="text-[10.5px] text-gray-500 font-semibold">Remaining Balance</div>
+            <div class="text-base font-extrabold text-gray-900 tabular-nums mt-0.5">${formatCurrency(rem, 0)}</div>
+          </div>
+          <div class="bg-[#F4F7F6] rounded-2xl p-3">
+            <div class="text-[10.5px] text-gray-500 font-semibold">EMIs Paid</div>
+            <div class="text-sm font-extrabold text-gray-900 mt-0.5">${l.paidMonths} / ${l.totalMonths}</div>
+          </div>
+          <div class="bg-[#F4F7F6] rounded-2xl p-3">
+            <div class="text-[10.5px] text-gray-500 font-semibold">Next Due Date</div>
+            <div class="text-sm font-extrabold text-gray-900 mt-0.5">${l.nextDue}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="markEmiPaid('${l.id}')" class="w-full btn-emerald-pill text-white text-sm font-bold py-3 rounded-2xl shadow-btn">
+            ✓ Mark 1 EMI as Paid
+          </button>
+          <button onclick="deleteTrackedLoan('${l.id}')" class="w-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold py-3 rounded-2xl transition">
+            Delete Loan Record
+          </button>
+        </div>
+      `);
+    }
+
+    function markEmiPaid(loanId) {
+      const l = state.myLoans.find(x => x.id === loanId);
+      if (!l) return;
+      if (l.paidMonths < l.totalMonths) {
+        l.paidMonths += 1;
+        closeModal();
+        renderCurrentScreen(false);
+        showToast('EMI marked as paid!');
+      } else {
+        showToast('Loan is already fully paid!');
+      }
+    }
+
+    function deleteTrackedLoan(loanId) {
+      state.myLoans = state.myLoans.filter(x => x.id !== loanId);
+      closeModal();
+      renderCurrentScreen(false);
+      showToast('Loan removed');
+    }
+
+    function openAddLoanModal() {
+      openModal(`
+        <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-gray-900">Add New Loan</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 font-bold text-sm">✕</button>
+        </div>
+        <form onsubmit="submitNewLoan(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-bold text-gray-600">Loan Title</label>
+            <input id="newLoanName" required placeholder="e.g. Home Loan - SBI" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-semibold outline-none border border-gray-200 focus:border-emerald-600"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-xs font-bold text-gray-600">Type</label>
+              <select id="newLoanType" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-semibold outline-none border border-gray-200">
+                <option>Home Loan</option>
+                <option>Car Loan</option>
+                <option>Personal Loan</option>
+                <option>Education Loan</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-gray-600">Amount (${getCurrencySymbol()})</label>
+              <input id="newLoanAmount" type="number" required value="500000" min="10000" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-3 py-2.5 text-sm font-bold tabular-nums outline-none border border-gray-200"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Rate (%)</label>
+              <input id="newLoanRate" type="number" step="0.1" required value="9.0" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-sm font-bold tabular-nums outline-none border border-gray-200"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Tenure (Yrs)</label>
+              <input id="newLoanYears" type="number" required value="5" min="1" max="35" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-sm font-bold tabular-nums outline-none border border-gray-200"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Paid EMIs</label>
+              <input id="newLoanPaid" type="number" required value="0" min="0" class="w-full mt-1 bg-[#F4F7F6] rounded-xl px-2.5 py-2 text-sm font-bold tabular-nums outline-none border border-gray-200"/>
+            </div>
+          </div>
+          <button type="submit" class="w-full btn-emerald-pill text-white text-sm font-bold py-3 rounded-2xl shadow-btn mt-2">
+            Save Loan
+          </button>
+        </form>
+      `);
+    }
+
+    function submitNewLoan(e) {
+      e.preventDefault();
+      const name = document.getElementById('newLoanName').value.trim();
+      const type = document.getElementById('newLoanType').value;
+      const amount = parseFloat(document.getElementById('newLoanAmount').value) || 500000;
+      const rate = parseFloat(document.getElementById('newLoanRate').value) || 9.0;
+      const years = parseInt(document.getElementById('newLoanYears').value) || 5;
+      const paid = parseInt(document.getElementById('newLoanPaid').value) || 0;
+      const totalMonths = years * 12;
+      const { emi } = calculateEMI(amount, rate, totalMonths);
+
+      state.myLoans.unshift({
+        id: 'loan-' + Date.now(),
+        name,
+        type,
+        principal: amount,
+        rate,
+        totalMonths,
+        paidMonths: Math.min(paid, totalMonths),
+        emi,
+        nextDue: '05 Jan 2027'
+      });
+      closeModal();
+      renderCurrentScreen(false);
+      showToast('New loan added!');
+    }
+
+    // --- SCREEN 9: HISTORY (TAB 3) ---
+    function renderHistoryScreen() {
+      const filters = ['All', 'Home', 'Car', 'Personal', 'Education'];
+      const filtered = state.history.filter(item => {
+        if (state.historyFilter === 'All') return true;
+        return item.loanType.toLowerCase().includes(state.historyFilter.toLowerCase());
+      });
+
+      return `
+        <div class="pb-6 bg-[#F4F7F6] min-h-full">
+          <div class="emerald-header-bg relative pt-3 pb-10 px-5 text-white overflow-hidden">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" preserveAspectRatio="none" viewBox="0 0 390 120" fill="none">
+              <path d="M-20 85 C100 45, 220 115, 410 60 L410 130 L-20 130 Z" fill="#4ADE80"/>
+            </svg>
+            <div class="relative z-10 flex items-center justify-between">
+              <div>
+                <h2 class="text-[21px] font-extrabold">History</h2>
+                <p class="text-xs text-emerald-100">Tap any item to reload in calculator</p>
+              </div>
+              ${state.history.length > 0 ? `
+                <button onclick="confirmClearHistory()" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-full transition">Clear All</button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="px-4 -mt-5 relative z-10 space-y-3.5">
+            <!-- Filter Chips -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+              ${filters.map(f => `
+                <button onclick="setHistoryFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-sm transition ${state.historyFilter === f ? 'bg-[#0D7A48] text-white' : 'bg-white text-gray-600'}">
+                  ${f}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- History Items -->
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center shadow-card">
+                <div class="text-3xl mb-2">🕒</div>
+                <div class="text-sm font-extrabold text-gray-900">No Saved Calculations</div>
+                <p class="text-xs text-gray-500 mt-1">Calculate an EMI and tap "Save Calculation" to keep a record here.</p>
+              </div>
+            ` : filtered.map(item => `
+              <div class="bg-white rounded-3xl p-4 shadow-card flex items-center justify-between gap-2 hover:bg-emerald-50/30 transition">
+                <div onclick="loadHistoryIntoCalc('${item.id}')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+                  <div class="w-11 h-11 rounded-2xl bg-[#E6F9EE] flex items-center justify-center shrink-0">
+                    ${getLoanTypeIcon(item.loanType, 'text-emerald-700')}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[14px] font-extrabold text-gray-900 truncate">${item.loanType}</div>
+                    <div class="text-[11px] text-gray-500 mt-0.5">${item.date} • ${formatCompactCurrency(item.amount)} @ ${item.rate}%</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <div onclick="loadHistoryIntoCalc('${item.id}')" class="text-right cursor-pointer">
+                    <div class="text-[15px] font-extrabold text-[#0D7A48] tabular-nums">${formatCurrency(item.emi, 2)}</div>
+                    <div class="text-[10px] text-gray-400 font-semibold">Monthly EMI</div>
+                  </div>
+                  <button onclick="deleteHistoryItem('${item.id}')" aria-label="Delete" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-red-50 text-gray-400 hover:text-red-500 flex items-center justify-center transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setHistoryFilter(f) {
+      state.historyFilter = f;
+      renderCurrentScreen(false);
+    }
+    function loadHistoryIntoCalc(id) {
+      const item = state.history.find(h => h.id === id) || state.history[0];
+      if (item) {
+        state.calc = {
+          loanType: item.loanType,
+          amount: item.amount,
+          rate: item.rate,
+          tenure: item.tenure,
+          unit: item.unit || 'years'
+        };
+      }
+      navigate('calculate');
+    }
+    function deleteHistoryItem(id) {
+      state.history = state.history.filter(h => h.id !== id);
+      renderCurrentScreen(false);
+      showToast('History entry deleted');
+    }
+    function confirmClearHistory() {
+      openModal(`
+        <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-4"></div>
+        <h3 class="text-base font-extrabold text-gray-900">Clear All History?</h3>
+        <p class="text-xs text-gray-500 mt-1 mb-5">This will remove all saved EMI calculations from your history list.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeModal()" class="py-3 rounded-2xl bg-gray-100 text-gray-700 text-xs font-bold">Cancel</button>
+          <button onclick="state.history=[]; closeModal(); renderCurrentScreen(false); showToast('History cleared');" class="py-3 rounded-2xl bg-red-600 text-white text-xs font-bold">Clear All</button>
+        </div>
+      `);
+    }
+
+    // --- SCREEN 10: SETTINGS (TAB 4) ---
+    function renderSettingsScreen() {
+      const s = state.settings;
+
+      return `
+        <div class="pb-6 bg-[#F4F7F6] min-h-full">
+          <div class="emerald-header-bg relative pt-3 pb-10 px-5 text-white overflow-hidden">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" preserveAspectRatio="none" viewBox="0 0 390 120" fill="none">
+              <path d="M-20 85 C100 45, 220 115, 410 60 L410 130 L-20 130 Z" fill="#4ADE80"/>
+            </svg>
+            <div class="relative z-10">
+              <h2 class="text-[21px] font-extrabold">Settings</h2>
+              <p class="text-xs text-emerald-100">Customize currency, format & preferences</p>
+            </div>
+          </div>
+
+          <div class="px-4 -mt-5 relative z-10 space-y-4">
+            <!-- Currency Selector -->
+            <div class="bg-white rounded-3xl p-4 shadow-card">
+              <div class="text-xs font-extrabold text-gray-800 mb-3">Display Currency</div>
+              <div class="grid grid-cols-4 gap-2">
+                ${Object.values(CURRENCIES).map(cur => `
+                  <button onclick="setCurrency('${cur.code}')" class="py-2.5 rounded-2xl text-center transition border ${s.currency === cur.code ? 'bg-[#E6F9EE] border-emerald-600 text-emerald-800' : 'bg-[#F4F7F6] border-transparent text-gray-600'}">
+                    <div class="text-base font-extrabold">${cur.symbol}</div>
+                    <div class="text-[10px] font-bold mt-0.5">${cur.code}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Formatting & Defaults -->
+            <div class="bg-white rounded-3xl p-4 shadow-card divide-y divide-gray-100">
+              <div class="pb-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-gray-800">Number Format</div>
+                  <div class="text-[11px] text-gray-500">${s.numberFormat === 'IN' ? 'Indian (1,00,000)' : 'International (100,000)'}</div>
+                </div>
+                <div class="inline-flex bg-[#F4F7F6] p-1 rounded-xl">
+                  <button onclick="setNumberFormat('IN')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${s.numberFormat === 'IN' ? 'bg-[#0D7A48] text-white' : 'text-gray-500'}">Indian</button>
+                  <button onclick="setNumberFormat('INTL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${s.numberFormat === 'INTL' ? 'bg-[#0D7A48] text-white' : 'text-gray-500'}">Intl</button>
+                </div>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-gray-800">Default Tenure Unit</div>
+                  <div class="text-[11px] text-gray-500">Applied on new calculations</div>
+                </div>
+                <div class="inline-flex bg-[#F4F7F6] p-1 rounded-xl">
+                  <button onclick="setDefaultUnit('years')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${s.defaultTenureUnit === 'years' ? 'bg-[#0D7A48] text-white' : 'text-gray-500'}">Years</button>
+                  <button onclick="setDefaultUnit('months')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${s.defaultTenureUnit === 'months' ? 'bg-[#0D7A48] text-white' : 'text-gray-500'}">Months</button>
+                </div>
+              </div>
+
+              <div class="pt-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-extrabold text-gray-800">EMI Reminder Notifications</div>
+                  <div class="text-[11px] text-gray-500">Alert 2 days before due date</div>
+                </div>
+                <button onclick="toggleReminders()" class="w-12 h-6 rounded-full transition-colors p-0.5 ${s.reminders ? 'bg-[#0D7A48]' : 'bg-gray-300'}">
+                  <div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${s.reminders ? 'translate-x-6' : 'translate-x-0'}"></div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Data & About -->
+            <div class="bg-white rounded-3xl p-4 shadow-card divide-y divide-gray-100 text-xs">
+              <button onclick="resetDemoData()" class="w-full pb-3 flex items-center justify-between text-left hover:text-emerald-700">
+                <span class="font-bold text-gray-800">Reset Demo Data</span>
+                <span class="text-[11px] font-bold text-amber-600">Restore Defaults</span>
+              </button>
+              <button onclick="showToast('Privacy Policy: All data stays 100% on your device.')" class="w-full py-3 flex items-center justify-between text-left">
+                <span class="font-bold text-gray-800">Privacy Policy</span>
+                <span class="text-gray-400">›</span>
+              </button>
+              <button onclick="showToast('Thank you for rating EMI Calculator 5★!')" class="w-full py-3 flex items-center justify-between text-left">
+                <span class="font-bold text-gray-800">Rate App</span>
+                <span class="text-amber-400">★★★★★</span>
+              </button>
+              <div class="pt-3 flex items-center justify-between text-gray-400">
+                <span class="font-semibold">App Version</span>
+                <span class="font-bold">v1.0.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setCurrency(code) {
+      state.settings.currency = code;
+      renderCurrentScreen(false);
+      showToast(`Currency updated to ${CURRENCIES[code].name}`);
+    }
+    function setNumberFormat(fmt) {
+      state.settings.numberFormat = fmt;
+      renderCurrentScreen(false);
+      showToast(`Number format: ${fmt === 'IN' ? 'Indian' : 'International'}`);
+    }
+    function setDefaultUnit(u) {
+      state.settings.defaultTenureUnit = u;
+      renderCurrentScreen(false);
+    }
+    function toggleReminders() {
+      state.settings.reminders = !state.settings.reminders;
+      renderCurrentScreen(false);
+      showToast(state.settings.reminders ? 'EMI Reminders Enabled' : 'EMI Reminders Paused');
+    }
+    function resetDemoData() {
+      const curView = state.viewMode;
+      state = INITIAL_STATE();
+      state.currentScreen = 'settings';
+      state.viewMode = curView;
+      renderCurrentScreen(false);
+      showToast('Demo data restored');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, SWITCHERS & GALLERY RENDERER
+    // =========================================================================
+    function getScreenHTML(screenId) {
+      switch (screenId) {
+        case 'home': return renderHomeScreen();
+        case 'calculate': return renderCalculateScreen();
+        case 'amortization': return renderAmortizationScreen();
+        case 'compare': return renderCompareScreen();
+        case 'partPayment': return renderPartPaymentScreen();
+        case 'eligibility': return renderEligibilityScreen();
+        case 'allTools': return renderAllToolsScreen();
+        case 'flatVsReducing': return renderFlatVsReducingScreen();
+        case 'tenureFinder': return renderTenureFinderScreen();
+        case 'myLoans': return renderMyLoansScreen();
+        case 'history': return renderHistoryScreen();
+        case 'settings': return renderSettingsScreen();
+        default: return renderHomeScreen();
+      }
+    }
+
+    function hydrateActiveScreen(screenId) {
+      if (screenId === 'calculate') updateCalcResults();
+      if (screenId === 'compare') updateCompareResults();
+      if (screenId === 'partPayment') updatePartPayResults();
+      if (screenId === 'eligibility') updateEligibilityResults();
+      if (screenId === 'flatVsReducing') updateFlatResults();
+      if (screenId === 'tenureFinder') updateTenureResults();
+    }
+
+    function navigate(screenId) {
+      if (state.currentScreen !== screenId) {
+        state.previousScreen = state.currentScreen;
+        state.currentScreen = screenId;
+      }
+      if (state.viewMode === 'gallery') {
+        setViewMode('phone');
+      }
+      renderCurrentScreen(true);
+    }
+
+    function goBack() {
+      if (state.currentScreen === 'amortization') {
+        navigate('calculate');
+      } else if (state.currentScreen === 'flatVsReducing' || state.currentScreen === 'tenureFinder') {
+        navigate('allTools');
+      } else {
+        navigate('home');
+      }
+    }
+
+    function renderCurrentScreen(animate = true) {
+      const meta = SCREEN_LIST.find(s => s.id === state.currentScreen) || SCREEN_LIST[0];
+      const container = document.getElementById('screenContainer');
+      const bottomNav = document.getElementById('bottomNav');
+      const subGesture = document.getElementById('subScreenGestureBar');
+
+      container.innerHTML = `<div class="${animate ? 'screen-enter' : ''} min-h-full">${getScreenHTML(state.currentScreen)}</div>`;
+      container.scrollTop = 0;
+
+      // Toggle bottom navigation bar vs subscreen gesture bar
+      if (meta.showNav) {
+        bottomNav.classList.remove('hidden');
+        subGesture.classList.add('hidden');
+      } else {
+        bottomNav.classList.add('hidden');
+        subGesture.classList.remove('hidden');
+      }
+
+      // Highlight active tab in Bottom Nav
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === state.currentScreen;
+        btn.querySelector('.tab-icon').className = `tab-icon transition-transform group-active:scale-90 ${isActive ? 'text-emerald-700' : 'text-slate-500'}`;
+        btn.querySelector('.tab-label').className = `tab-label text-[11px] mt-0.5 ${isActive ? 'font-bold text-emerald-700' : 'font-medium text-slate-500'}`;
+        btn.querySelector('.tab-indicator').className = `tab-indicator w-12 h-1 rounded-full bg-emerald-700 mt-1.5 transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}`;
+      });
+
+      // Hydrate live calculator displays
+      hydrateActiveScreen(state.currentScreen);
+
+      // Update external screen switchers
+      renderExternalNavigators();
+    }
+
+    function renderExternalNavigators() {
+      const topBar = document.getElementById('topScreenSwitcher');
+      const sideNav = document.getElementById('sideScreenNav');
+
+      topBar.innerHTML = SCREEN_LIST.map((s, idx) => {
+        const active = s.id === state.currentScreen;
+        return `
+          <button onclick="navigate('${s.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${active ? 'bg-[#0D7A48] text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-emerald-50 hover:text-emerald-800'}">
+            <span class="opacity-70 text-[10px]">${idx + 1}.</span>
+            <span>${s.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (sideNav) {
+        sideNav.innerHTML = SCREEN_LIST.map((s, idx) => {
+          const active = s.id === state.currentScreen;
+          return `
+            <button onclick="navigate('${s.id}')" class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between transition ${active ? 'bg-[#E6F9EE] text-emerald-800' : 'text-gray-600 hover:bg-gray-50'}">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md text-[10px] flex items-center justify-center ${active ? 'bg-[#0D7A48] text-white' : 'bg-gray-100 text-gray-500'}">${idx + 1}</span>
+                <span>${s.label}</span>
+              </div>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${active ? 'bg-emerald-200/70 text-emerald-900' : 'bg-gray-100 text-gray-400'}">${s.badge}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const phoneView = document.getElementById('phoneViewContainer');
+      const galleryView = document.getElementById('galleryViewContainer');
+      const topSwitcher = document.getElementById('topScreenSwitcher');
+      const btnPhone = document.getElementById('btnViewPhone');
+      const btnGallery = document.getElementById('btnViewGallery');
+
+      if (mode === 'phone') {
+        phoneView.classList.remove('hidden');
+        galleryView.classList.add('hidden');
+        topSwitcher.classList.remove('hidden');
+        btnPhone.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-sm flex items-center gap-1.5';
+        btnGallery.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-gray-600 hover:text-gray-900 flex items-center gap-1.5';
+      } else {
+        phoneView.classList.add('hidden');
+        galleryView.classList.remove('hidden');
+        topSwitcher.classList.add('hidden');
+        btnGallery.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-sm flex items-center gap-1.5';
+        btnPhone.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-gray-600 hover:text-gray-900 flex items-center gap-1.5';
+        renderAllScreensGallery();
+      }
+    }
+
+    function renderAllScreensGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const statusHTML = document.getElementById('statusBar').outerHTML.replace('id="statusBar"', '');
+      const navHTML = document.getElementById('bottomNav').outerHTML.replace('id="bottomNav"', '');
+
+      grid.innerHTML = SCREEN_LIST.map((s, idx) => {
+        // Render raw screen HTML with unique-safe hydration by replacing IDs for static gallery snapshots
+        let screenHTML = getScreenHTML(s.id);
+        return `
+          <div class="flex flex-col items-center group cursor-pointer" onclick="navigate('${s.id}')">
+            <div class="flex items-center justify-between w-full px-2 mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
+                <span class="text-xs font-extrabold text-gray-800 group-hover:text-emerald-700 transition">${s.label}</span>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${s.badge}</span>
+            </div>
+            <div class="gallery-thumb-wrapper">
+              <div class="gallery-thumb-inner flex flex-col bg-[#F4F7F6]" data-gallery-screen="${s.id}">
+                ${statusHTML}
+                <div class="flex-1 overflow-hidden">${screenHTML}</div>
+                ${s.showNav ? navHTML : '<div class="bg-[#F4F7F6] py-2"><div class="w-28 h-1 bg-slate-500/70 rounded-full mx-auto"></div></div>'}
+              </div>
+              <div class="absolute inset-0 bg-emerald-900/0 group-hover:bg-emerald-900/10 transition flex items-center justify-center">
+                <span class="opacity-0 group-hover:opacity-100 transition bg-slate-900/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">Open Interactive →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Hydrate the gallery preview cards with live calculated values
+      hydrateGallerySnapshots();
+    }
+
+    function hydrateGallerySnapshots() {
+      // Calculate EMI snapshot
+      const calcSnap = document.querySelector('[data-gallery-screen="calculate"]');
+      if (calcSnap) {
+        const c = state.calc;
+        const months = c.unit === 'years' ? c.tenure * 12 : c.tenure;
+        const res = calculateEMI(c.amount, c.rate, months);
+        const pct = res.totalPayment > 0 ? Math.round((res.principal / res.totalPayment) * 100) : 100;
+        const set = (id, val) => { const el = calcSnap.querySelector('#' + id); if (el) el.textContent = val; };
+        set('calcEmiDisplay', formatCurrency(res.emi, 2));
+        set('calcMetaSub', `For ${c.tenure} ${c.unit === 'years' ? 'Years' : 'Months'} @ ${c.rate}% p.a.`);
+        set('calcPrincipalVal', formatCurrency(res.principal, 0));
+        set('calcInterestVal', formatCurrency(res.totalInterest, 0));
+        set('calcTotalVal', formatCurrency(res.totalPayment, 0));
+        set('calcPrincipalPct', pct + '%');
+        const donut = calcSnap.querySelector('#calcDonutPrincipal');
+        if (donut) donut.setAttribute('stroke-dashoffset', (238.76 * (1 - pct / 100)).toFixed(2));
+      }
+
+      // Compare snapshot
+      const cmpSnap = document.querySelector('[data-gallery-screen="compare"]');
+      if (cmpSnap) {
+        const resA = calculateEMI(state.compare.a.amount, state.compare.a.rate, state.compare.a.tenure * 12);
+        const resB = calculateEMI(state.compare.b.amount, state.compare.b.rate, state.compare.b.tenure * 12);
+        const savings = Math.abs(resA.totalPayment - resB.totalPayment);
+        const v = cmpSnap.querySelector('#compareVerdict');
+        if (v) v.innerHTML = `<div class="text-[11px] font-bold uppercase text-emerald-200">Best Option</div><div class="text-[17px] font-extrabold mt-0.5">Loan B saves you ${formatCurrency(savings, 0)}!</div>`;
+        const tb = cmpSnap.querySelector('#compareTableBody');
+        if (tb) tb.innerHTML = `<div class="bg-[#F4F7F6] rounded-2xl p-3 text-xs font-extrabold flex justify-between"><span>A: ${formatCurrency(resA.emi, 0)}/mo</span><span class="text-emerald-700">B: ${formatCurrency(resB.emi, 0)}/mo</span></div>`;
+      }
+
+      // Part payment snapshot
+      const ppSnap = document.querySelector('[data-gallery-screen="partPayment"]');
+      if (ppSnap) {
+        const p = state.partPay;
+        const res = calculatePartPayment(p.amount, p.rate, p.tenure, p.emisPaid, p.prepayment, p.strategy);
+        const card = ppSnap.querySelector('#partPayResultCard');
+        if (card) card.innerHTML = `<div class="text-[11px] font-bold uppercase text-emerald-200">Total Interest Saved</div><div class="text-[28px] font-extrabold mt-0.5">${formatCurrency(res.interestSaved, 0)}</div><div class="text-xs text-emerald-100 mt-2">Tenure Reduced: ${formatMonthsToYrsMonths(res.monthsSaved)}</div>`;
+      }
+
+      // Eligibility snapshot
+      const elSnap = document.querySelector('[data-gallery-screen="eligibility"]');
+      if (elSnap) {
+        const e = state.eligibility;
+        const { maxLoan, maxEmi } = calculateEligibility(e.income, e.existingEmi, e.rate, e.tenure, e.foir);
+        const card = elSnap.querySelector('#eligResultCard');
+        if (card) card.innerHTML = `<div class="text-[11px] font-bold uppercase text-purple-600">Maximum Eligible Loan</div><div class="text-[26px] font-extrabold text-gray-900 mt-0.5">${formatCurrency(maxLoan, 0)}</div><div class="text-xs text-emerald-700 font-bold mt-2">Max EMI: ${formatCurrency(maxEmi, 0)}/mo</div>`;
+      }
+
+      // Flat vs Reducing snapshot
+      const flSnap = document.querySelector('[data-gallery-screen="flatVsReducing"]');
+      if (flSnap) {
+        const r = calculateFlatVsReducing(state.flatTool.amount, state.flatTool.rate, state.flatTool.tenure);
+        const card = flSnap.querySelector('#flatResultCard');
+        if (card) card.innerHTML = `<div class="bg-[#FCE7F3] rounded-2xl p-3.5"><div class="text-[11px] font-bold text-pink-700">Effective Reducing Rate</div><div class="text-2xl font-extrabold text-pink-900 mt-0.5">${r.effectiveReducingRate.toFixed(2)}% p.a.</div></div>`;
+      }
+
+      // Tenure Finder snapshot
+      const tnSnap = document.querySelector('[data-gallery-screen="tenureFinder"]');
+      if (tnSnap) {
+        const r = calculateTenureFinder(state.tenureTool.amount, state.tenureTool.rate, state.tenureTool.targetEmi);
+        const card = tnSnap.querySelector('#tenureResultCard');
+        if (card && r.valid) card.innerHTML = `<div class="text-[11px] font-bold uppercase text-emerald-200">Estimated Loan Tenure</div><div class="text-[26px] font-extrabold mt-0.5">${formatMonthsToYrsMonths(r.totalMonths)}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentScreen(false);
+    });
+  </script>
+</body>
+</html>
